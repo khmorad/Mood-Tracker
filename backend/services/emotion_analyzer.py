@@ -7,7 +7,7 @@ from backend.services.supabase_service import supabase_service
 from backend.models import Emotion
 import json
 import re
-import google.generativeai as genai
+from google import genai
 import logging
 
 logger = logging.getLogger(__name__)
@@ -21,8 +21,7 @@ class EmotionAnalyzer:
             raise ValueError("GEMINI_API_KEY environment variable is required")
 
         try:
-            genai.configure(api_key=self.gemini_api_key)
-            self.model = genai.GenerativeModel('gemini-3.5-flash-lite')
+            self.client = genai.Client(api_key=self.gemini_api_key)
             logger.info({"event": "init_ok", "service": "emotion_analyzer", "model": "gemini-3.5-flash-lite"})
         except Exception:
             logger.exception({"event": "init_failed", "service": "emotion_analyzer"})
@@ -57,7 +56,9 @@ class EmotionAnalyzer:
             """
 
             try:
-                response = self.model.generate_content(prompt)
+                response = await self.client.aio.models.generate_content(
+                    model="gemini-3.5-flash-lite", contents=prompt
+                )
                 ai_response = response.text
                 logger.info({"event": "gemini_response_ok"})
 
@@ -194,6 +195,11 @@ class EmotionAnalyzer:
                 return False
 
             emotions = await self.analyze_emotions_with_gemini(conversation_text)
+            if emotions == self._get_default_emotions():
+                # The analysis failed. Saving this would record a day as neutral
+                # for good, so leave it for the next run.
+                logger.warning({"event": "analysis_not_saved", "user_id": user_id, "date": str(target_date)})
+                return False
             success = await self.save_emotions(user_id, target_date, emotions)
 
             logger.info({"event": "user_day_analysis_done", "user_id": user_id, "date": str(target_date), "success": success})

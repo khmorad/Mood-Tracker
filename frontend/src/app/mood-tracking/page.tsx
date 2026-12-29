@@ -269,12 +269,9 @@ const MoodTrackingPage: React.FC = () => {
         episode_flag: 0,
       };
 
-      console.log("[Journal Save] Saving entry:", postData);
-
       const response = await axios.post("/api/journal-entries", postData);
 
       if (response.status === 200 || response.status === 201) {
-        console.log("[Journal Save] Success:", response.data);
         // Remove setSuccessMessage call since it's not used
         return true;
       } else {
@@ -449,14 +446,11 @@ Example: ["Happy", "Grateful"]`;
       if (!user || user.user_id === "anonymous" || hasLoadedEntries) return;
 
       console.log(
-        "[Load Entries] Starting to load entries for user:",
-        user.user_id
+        "[Load Entries] Starting to load entries"
       );
 
       const response = await axios.get(
-        `/api/journal-entries?userId=${encodeURIComponent(
-          user.user_id || user.email
-        )}`
+        "/api/journal-entries"
       );
 
       if (response.data && Array.isArray(response.data)) {

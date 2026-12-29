@@ -68,7 +68,7 @@ const PricingPage: React.FC = () => {
         setErrorMessage("Please log in to activate a plan.");
         // Redirect to login page
         setTimeout(() => {
-          window.location.href = "/auth/signin";
+          window.location.href = "/login";
         }, 2000);
         return;
       }
@@ -81,18 +81,10 @@ const PricingPage: React.FC = () => {
 
       setIsLoading(true);
 
-      console.log("[Plans] Activating plan:", {
-        user_id: user.user_id,
-        plan: planName,
-      });
-
       // Use the correct Next.js API route endpoint
       const response = await axios.post("/api/pricing/activate-plan", {
-        user_id: user.user_id,
         plan: planName,
       });
-
-      console.log("[Plans] Activation response:", response.data);
 
       if (response.data) {
         const { message, subscription_tier, subscription_expires } =

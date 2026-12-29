@@ -5,7 +5,7 @@ import time
 import logging
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ..utils.jwt_utils import verify_password, get_password_hash, create_access_token
+from ..utils.jwt_utils import verify_password, get_password_hash, create_user_token
 from ..middleware.auth import get_current_user_dependency
 from ..services.users_service import users_service
 from ..schemas.auth_schemas import LoginRequest, RegisterRequest, UserResponse
@@ -19,11 +19,11 @@ router = APIRouter(prefix="/users", tags=["auth"])
 async def register(register_data: RegisterRequest):
     """Register a new user with hashed password"""
     try:
-        logger.info({"event": "register_attempt", "email": register_data.email})
+        logger.info({"event": "register_attempt"})
 
         existing_user = users_service.get_user_by_email(register_data.email)
         if existing_user:
-            logger.warning({"event": "register_email_taken", "email": register_data.email})
+            logger.warning({"event": "register_email_taken"})
             raise HTTPException(status_code=400, detail="Email already registered")
 
         hashed_password = get_password_hash(register_data.password)
@@ -83,17 +83,14 @@ async def login(login_data: LoginRequest, response: Response):
         if not verify_password(login_data.password, user_dict['password']):
             raise HTTPException(status_code=401, detail="Invalid email or password")
 
-        user_dict_for_jwt = user_dict.copy()
-        user_dict_for_jwt.pop('password', None)
-
-        access_token = create_access_token(user_dict_for_jwt)
+        access_token = create_user_token(user_dict)
         user_dict.pop('password', None)
 
         response.set_cookie(
             key="access_token",
             value=access_token,
             httponly=False,
-            secure=False,
+            secure=bool(os.getenv("VERCEL")),
             samesite="lax",
             max_age=1800,
         )
@@ -115,24 +112,10 @@ async def get_current_user_info(
 
 
 @router.post("/refresh-jwt")
-async def refresh_jwt(user_data: dict):
-    """Create a new JWT token with updated user data"""
-    try:
-        user_id = user_data.get("user_id")
-        logger.info({"event": "jwt_refresh", "user_id": user_id})
-
-        user_data_for_jwt = user_data.copy()
-        user_data_for_jwt.pop('password', None)
-
-        access_token = create_access_token(user_data_for_jwt)
-        logger.info({"event": "jwt_refresh_ok", "user_id": user_id})
-
-        return {
-            "message": "JWT refreshed successfully",
-            "access_token": access_token,
-            "user": user_data_for_jwt,
-        }
-
-    except Exception as e:
-        logger.exception({"event": "jwt_refresh_error"})
-        raise HTTPException(status_code=500, detail=f"JWT refresh failed: {str(e)}")
+async def refresh_jwt(current_user: dict = Depends(get_current_user_dependency)):
+    """Create a new JWT token with the logged-in user's latest data"""
+    return {
+        "message": "JWT refreshed successfully",
+        "access_token": create_user_token(current_user),
+        "user": current_user,
+    }

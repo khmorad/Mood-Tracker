@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -7,6 +7,12 @@ from backend.services.supabase_service import supabase_service
 import logging
 
 logger = logging.getLogger(__name__)
+
+def parse_expiry(value: str) -> datetime:
+    """The database may leave out the time zone. The times are UTC either way."""
+    expires_at = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return expires_at if expires_at.tzinfo else expires_at.replace(tzinfo=timezone.utc)
+
 
 class PlanScheduler:
     def __init__(self):
@@ -16,7 +22,7 @@ class PlanScheduler:
     async def check_expired_subscriptions(self):
         """Check for expired subscriptions and convert to free plan"""
         try:
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
 
             response = supabase_service.client.table("user") \
                 .select("user_id, email, first_name, last_name, subscription_tier, subscription_expires_at") \
@@ -30,7 +36,7 @@ class PlanScheduler:
             expired_users = []
             for user in response.data:
                 try:
-                    expires_at = datetime.fromisoformat(user["subscription_expires_at"].replace("Z", "+00:00"))
+                    expires_at = parse_expiry(user["subscription_expires_at"])
                     if expires_at <= current_time:
                         expired_users.append(user)
                 except Exception:
@@ -102,7 +108,7 @@ class PlanScheduler:
     async def check_upcoming_expirations(self, days_ahead: int = 3):
         """Check for subscriptions expiring in the next N days"""
         try:
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             future_time = current_time + timedelta(days=days_ahead)
 
             response = supabase_service.client.table("user") \
@@ -117,7 +123,7 @@ class PlanScheduler:
             expiring_soon = []
             for user in response.data:
                 try:
-                    expires_at = datetime.fromisoformat(user["subscription_expires_at"].replace("Z", "+00:00"))
+                    expires_at = parse_expiry(user["subscription_expires_at"])
                     if current_time <= expires_at <= future_time:
                         user["days_until_expiry"] = (expires_at - current_time).days
                         expiring_soon.append(user)

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import List, Optional, Dict, Any
 from datetime import date, datetime, timedelta
 import sys
@@ -6,6 +6,7 @@ import os
 import logging
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ..middleware.auth import get_current_user_dependency, require_own_id
 from ..services.emotions_service import emotions_service
 from ..services.users_service import users_service
 from ..services.journals_service import journals_service
@@ -18,34 +19,22 @@ router = APIRouter(prefix="/emotions", tags=["emotions"])
 
 @router.get("/", response_model=List[dict])
 async def get_emotions(
-    user_id: Optional[str] = Query(None),
-    journal_date: Optional[str] = Query(None)
+    journal_date: Optional[str] = Query(None),
+    current_user: dict = Depends(get_current_user_dependency),
 ):
-    """Get emotion analysis results"""
-    logger.info(f"[EmotionsAPI] GET emotions - user_id: {user_id}, journal_date: {journal_date}")
-    
+    """Emotion analysis results of the logged-in user"""
     try:
-        if user_id:
-            emotions = emotions_service.get_emotions_by_user(user_id)
-            # Filter by date if provided
-            if journal_date:
-                emotions = [e for e in emotions if e.get('journal_date') == journal_date]
-            logger.info(f"[EmotionsAPI] Found {len(emotions)} emotion records")
-            return emotions
-        else:
-            # Get all emotions using Supabase
-            client = emotions_service.client
-            result = client.table("emotions").select("*").order("journal_date", desc=True).execute()
-            logger.info(f"[EmotionsAPI] Found {len(result.data)} emotion records")
-            return result.data or []
-        
+        emotions = emotions_service.get_emotions_by_user(current_user["user_id"])
+        if journal_date:
+            emotions = [e for e in emotions if e.get("journal_date") == journal_date]
+        return emotions
     except Exception as e:
         logger.exception({"event": "get_emotions_error"})
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/dashboard/{user_id}")
 async def get_dashboard_data(
-    user_id: str,
+    user_id: str = Depends(require_own_id),
     days: int = Query(30, description="Number of days to analyze")
 ):
     """Get comprehensive dashboard data for a user"""
@@ -241,16 +230,7 @@ async def get_emotional_landscape_data(user_id: str, days: int) -> Dict[str, Any
         emotions = [e for e in emotions if datetime.fromisoformat(e['journal_date']).date() >= start_date]
         
         if not emotions:
-            return {
-                "emotions": [
-                    {"name": "Happy", "percentage": 20, "color": "#10B981"},
-                    {"name": "Calm", "percentage": 20, "color": "#3B82F6"},
-                    {"name": "Sad", "percentage": 20, "color": "#8B5CF6"},
-                    {"name": "Anxious", "percentage": 20, "color": "#F59E0B"},
-                    {"name": "Angry", "percentage": 20, "color": "#EF4444"}
-                ],
-                "dominant_emotion": "Neutral"
-            }
+            return {"emotions": [], "dominant_emotion": None}
         
         # Calculate averages
         avg_happy = sum(e.get('happy', 0) for e in emotions) / len(emotions)
@@ -276,12 +256,12 @@ async def get_emotional_landscape_data(user_id: str, days: int) -> Dict[str, Any
             {
                 "name": "Calm", 
                 "percentage": round((avg_neutral / total) * 100, 1),
-                "color": "#3B82F6"
+                "color": "#45A7B8"
             },
             {
                 "name": "Sad",
                 "percentage": round((avg_sad / total) * 100, 1),
-                "color": "#8B5CF6"
+                "color": "#3B82F6"
             },
             {
                 "name": "Anxious",
@@ -349,7 +329,7 @@ async def get_progress_data(user_id: str, days: int) -> Dict[str, Any]:
             },
             "mood_stability": {
                 "percentage": mood_stability,
-                "status": "excellent" if mood_stability >= 80 else "good" if mood_stability >= 60 else "improving"
+                "status": "no_data" if mood_stability is None else "excellent" if mood_stability >= 80 else "good" if mood_stability >= 60 else "improving"
             },
             "total_entries": journal_count
         }
@@ -393,11 +373,11 @@ async def calculate_current_streak(user_id: str) -> int:
         logger.error(f"[EmotionsAPI] Error calculating streak: {e}")
         return 0
 
-async def calculate_mood_stability(emotions) -> int:
+async def calculate_mood_stability(emotions) -> Optional[int]:
     """Calculate mood stability percentage"""
     try:
         if len(emotions) < 3:
-            return 85  # Default for insufficient data
+            return None  # Too few days to say anything
         
         # Calculate variance in mood scores
         mood_scores = []
@@ -468,10 +448,11 @@ def get_dominant_emotion(emotion_row) -> str:
 
 @router.post("/analyze")
 async def trigger_emotion_analysis(
-    user_id: Optional[str] = Query(None),
-    target_date: Optional[str] = Query(None)
+    target_date: Optional[str] = Query(None),
+    current_user: dict = Depends(get_current_user_dependency),
 ):
-    """Manually trigger emotion analysis"""
+    """Analyze one day of the logged-in user's entries"""
+    user_id = current_user["user_id"]
     logger.info(f"[EmotionsAPI] POST analyze - user_id: {user_id}, target_date: {target_date}")
     
     try:
@@ -497,7 +478,7 @@ async def trigger_emotion_analysis(
 
 @router.get("/summary/{user_id}")
 async def get_emotion_summary(
-    user_id: str,
+    user_id: str = Depends(require_own_id),
     start_date: Optional[str] = Query(None),
     end_date: Optional[str] = Query(None)
 ):

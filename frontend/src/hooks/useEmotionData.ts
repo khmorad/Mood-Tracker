@@ -29,7 +29,7 @@ interface EmotionData {
       percentage: number;
       color: string;
     }>;
-    dominant_emotion: string;
+    dominant_emotion: string | null;
   };
   progress: {
     good_days: {
@@ -42,7 +42,7 @@ interface EmotionData {
       this_period: number;
     };
     mood_stability: {
-      percentage: number;
+      percentage: number | null;
       status: string;
     };
     total_entries: number;

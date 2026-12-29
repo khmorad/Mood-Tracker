@@ -1,17 +1,13 @@
 import logging
 import asyncio
+import hmac
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
-from typing import Optional, List
-import uvicorn
 
 # ---------------------------------------------------------------------------
 # Load environment variables before anything else so that services which read
@@ -36,6 +32,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 from backend.routers import auth, emotions, journal_entries, plans, users  # noqa: E402
 from backend.routers.account import router as account_router  # noqa: E402
+from backend.services.supabase_client import supabase  # noqa: E402
 from backend.tasks.emotion_scheduler import emotion_scheduler  # noqa: E402
 from backend.tasks.plan_scheduler import plan_scheduler  # noqa: E402
 from backend.middleware.logging_middleware import RequestLoggingMiddleware  # noqa: E402
@@ -46,6 +43,12 @@ from backend.middleware.logging_middleware import RequestLoggingMiddleware  # no
 # ---------------------------------------------------------------------------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if os.getenv("VERCEL"):
+        # Vercel only runs code while it answers a request, so the background
+        # work happens in /tasks/daily there (see vercel.json)
+        yield
+        return
+
     # Startup
     logger.info("Starting background schedulers")
 
@@ -97,22 +100,6 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------------------
-# Database configuration
-# ---------------------------------------------------------------------------
-DB_HOST = os.getenv("DB_HOST")
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_NAME = os.getenv("DB_NAME")
-
-if not all([DB_HOST, DB_USER, DB_PASSWORD, DB_NAME]):
-    raise ValueError("Missing required database environment variables")
-
-DATABASE_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}/{DB_NAME}"
-
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# ---------------------------------------------------------------------------
 # Routers
 # ---------------------------------------------------------------------------
 app.include_router(users.router)
@@ -134,15 +121,28 @@ async def root():
 @app.get("/health")
 async def health_check():
     try:
-        db = SessionLocal()
-        db.execute(text("SELECT 1"))
-        db.close()
+        supabase.table("user").select("user_id").limit(1).execute()
         return {"status": "healthy", "database": "connected"}
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Database connection failed: {str(e)}",
-        )
+    except Exception:
+        logger.exception({"event": "health_check_failed"})
+        raise HTTPException(status_code=500, detail="Database connection failed")
+
+
+@app.get("/tasks/daily")
+async def run_daily_tasks(authorization: str = Header("")):
+    """Work out the moods of the past days and end expired trials.
+
+    Vercel calls this once a day and sends CRON_SECRET along.
+    """
+    secret = os.getenv("CRON_SECRET", "")
+    if not secret or not hmac.compare_digest(
+        authorization.encode(), f"Bearer {secret}".encode()
+    ):
+        raise HTTPException(status_code=401, detail="Not allowed")
+
+    analyzed = await emotion_scheduler.analyze_missing_days(7)
+    await plan_scheduler.check_expired_subscriptions()
+    return {"analyzed": analyzed}
 
 
 @app.get("/scheduler-status")
@@ -161,6 +161,3 @@ async def scheduler_status():
         "status": "healthy",
     }
 
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)

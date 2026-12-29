@@ -18,7 +18,6 @@ class UsersService(BaseService):
             data.setdefault('monthly_entries_count', 0)
             
             logger.info(f"[UsersService] Creating user with data keys: {list(data.keys())}")
-            logger.info(f"[UsersService] User data: {data}")
             
             result = self.client.table("user").insert(data).execute()
             

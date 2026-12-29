@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from typing import Optional
 
 class JournalEntryBase(BaseModel):
-    user_id: str
+    user_id: Optional[str] = None  # ignored on save: entries belong to whoever is logged in
     entry_text: str
     journal_date: str
     AI_response: Optional[str] = None

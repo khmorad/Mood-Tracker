@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timedelta, timezone
@@ -9,6 +9,7 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+from ..middleware.auth import get_current_user_dependency, require_own_id
 from ..services.users_service import users_service
 import logging
 
@@ -18,7 +19,6 @@ router = APIRouter(prefix="/api")
 
 # Request/Response Models
 class PlanActivationRequest(BaseModel):
-    user_id: str
     plan: str
 
 class PlanActivationResponse(BaseModel):
@@ -27,12 +27,16 @@ class PlanActivationResponse(BaseModel):
     subscription_expires: Optional[str] = None
 
 @router.post("/pricing/activate-plan", response_model=PlanActivationResponse)
-async def activate_plan(request: PlanActivationRequest):
+async def activate_plan(
+    request: PlanActivationRequest,
+    current_user: dict = Depends(get_current_user_dependency),
+):
     """
-    Activate a subscription plan for a user
+    Activate a subscription plan for the logged-in user
     """
+    user_id = current_user["user_id"]
     try:
-        logger.info(f"[Plans API] Activating {request.plan} plan for user {request.user_id}")
+        logger.info(f"[Plans API] Activating {request.plan} plan for user {user_id}")
         
         # Validate plan type
         valid_plans = ["Free", "Plus", "Professional"]
@@ -41,35 +45,6 @@ async def activate_plan(request: PlanActivationRequest):
                 status_code=400, 
                 detail=f"Invalid plan. Must be one of: {', '.join(valid_plans)}"
             )
-        
-        # Validate user_id is not empty
-        if not request.user_id or request.user_id.strip() == "":
-            raise HTTPException(
-                status_code=400,
-                detail="User ID cannot be empty"
-            )
-        
-        # Check if user exists - only select columns that exist in the database
-        try:
-            response = users_service.client.table("user") \
-                .select("user_id, subscription_tier, subscription_expires_at, monthly_entries_count") \
-                .eq("user_id", request.user_id) \
-                .execute()
-        except Exception as db_error:
-            logger.error(f"[Plans API] Database error checking user: {db_error}")
-            raise HTTPException(
-                status_code=500, 
-                detail="Database connection error. Please try again later."
-            )
-        
-        if not response.data:
-            raise HTTPException(
-                status_code=404, 
-                detail=f"User with ID '{request.user_id}' not found"
-            )
-        
-        user = response.data[0]
-        logger.info(f"[Plans API] Found user with current tier: {user.get('subscription_tier', 'None')}")
         
         # Plan-specific logic
         if request.plan == "Free":
@@ -118,7 +93,7 @@ async def activate_plan(request: PlanActivationRequest):
             logger.info(f"[Plans API] Updating user with data: {update_data}")
             response = users_service.client.table("user") \
                 .update(update_data) \
-                .eq("user_id", request.user_id) \
+                .eq("user_id", user_id) \
                 .execute()
         except Exception as db_error:
             logger.error(f"[Plans API] Database error updating user: {db_error}")
@@ -133,7 +108,7 @@ async def activate_plan(request: PlanActivationRequest):
                 detail="Failed to update user plan. No data returned from database."
             )
         
-        logger.info({"event": "plan_activated", "user_id": request.user_id, "plan": request.plan})
+        logger.info({"event": "plan_activated", "user_id": user_id, "plan": request.plan})
         
         return PlanActivationResponse(
             message=message,
@@ -200,7 +175,7 @@ async def get_available_plans():
     return {"plans": plans}
 
 @router.get("/pricing/user-plan/{user_id}")
-async def get_user_plan(user_id: str):
+async def get_user_plan(user_id: str = Depends(require_own_id)):
     """
     Get current plan for a user
     """

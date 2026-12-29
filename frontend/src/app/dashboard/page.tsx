@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import dynamic from "next/dynamic";
 import Layout from "../layout";
 import { useEmotionData } from "../../hooks/useEmotionData";
 import { getCurrentUser } from "../../utils/auth";
@@ -17,11 +16,6 @@ import {
   Activity,
   ChevronRight,
 } from "lucide-react";
-
-const TypeAnimation = dynamic(
-  () => import("react-type-animation").then((mod) => mod.TypeAnimation),
-  { ssr: false }
-);
 
 const Dashboard: React.FC = () => {
   const [mounted, setMounted] = useState(false);
@@ -77,28 +71,18 @@ const Dashboard: React.FC = () => {
   }
 
   /* ── Data helpers ────────────────────────────────────────── */
-  const calculateGoodDays = () => {
-    if (!emotionData?.emotional_landscape?.emotions) {
-      return { count: 0, total: 0, percentage: 0 };
-    }
-    const emotions = emotionData.emotional_landscape.emotions;
-    const positiveEmotions = ["Happy", "Calm", "Grateful"];
-    const positivePercentage = emotions
-      .filter((e) => positiveEmotions.includes(e.name))
-      .reduce((sum, e) => sum + e.percentage, 0);
-    const totalDays = emotionData?.period?.days || timeRange;
-    const goodDaysCount = Math.round((positivePercentage / 100) * totalDays);
-    return {
-      count: goodDaysCount,
-      total: totalDays,
-      percentage: Math.round((goodDaysCount / totalDays) * 100),
-    };
+  const goodDaysData = emotionData?.progress?.good_days ?? {
+    count: 0,
+    total: 0,
+    percentage: 0,
   };
-
-  const goodDaysData = calculateGoodDays();
+  const streak = emotionData?.progress?.journaling_streak?.current_days || 0;
+  const streakText = `${streak} ${streak === 1 ? "day" : "days"}`;
+  const hasGoodDays = goodDaysData.total > 0;
+  const stability = emotionData?.progress?.mood_stability?.percentage ?? null;
+  const dominantEmotion = emotionData?.emotional_landscape?.dominant_emotion;
   const moodJourney = emotionData?.mood_journey?.daily_moods || [];
   const emotionalLandscape = emotionData?.emotional_landscape?.emotions || [];
-  const progress = { ...emotionData?.progress, good_days: goodDaysData };
   const moodImprovement = emotionData?.mood_improvement;
   const journalEntries = emotionData?.journal_entries;
   const hasAnyData =
@@ -116,7 +100,7 @@ const Dashboard: React.FC = () => {
   const stats = [
     {
       label: "Mood Trend",
-      value: hasAnyData
+      value: moodImprovement?.days_compared
         ? `${improvementValue >= 0 ? "+" : ""}${improvementValue}%`
         : "—",
       sub: moodImprovement?.message || "No data yet",
@@ -151,8 +135,10 @@ const Dashboard: React.FC = () => {
     },
     {
       label: "Good Days",
-      value: hasAnyData ? `${goodDaysData.count}` : "—",
-      sub: hasAnyData ? `of ${goodDaysData.total} analyzed` : "Start tracking",
+      value: hasGoodDays ? `${goodDaysData.count}` : "—",
+      sub: hasGoodDays
+        ? `of ${goodDaysData.total} analyzed`
+        : "Moods are added overnight",
       Icon: Smile,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-500",
@@ -160,8 +146,8 @@ const Dashboard: React.FC = () => {
     },
     {
       label: "Current Streak",
-      value: `${progress?.journaling_streak?.current_days || 0}`,
-      sub: "days in a row",
+      value: `${streak}`,
+      sub: streak === 1 ? "day in a row" : "days in a row",
       Icon: Flame,
       iconBg: "bg-orange-50",
       iconColor: "text-orange-500",
@@ -173,25 +159,22 @@ const Dashboard: React.FC = () => {
   const progressMetrics = [
     {
       label: "Good Days",
-      value: `${goodDaysData.count}/${goodDaysData.total}`,
+      value: hasGoodDays ? `${goodDaysData.count}/${goodDaysData.total}` : "—",
       percentage: goodDaysData.percentage,
       barColor: "bg-emerald-500",
       textColor: "text-emerald-600",
     },
     {
       label: "Journaling Streak",
-      value: `${progress?.journaling_streak?.current_days || 0} days`,
-      percentage: Math.min(
-        100,
-        (progress?.journaling_streak?.current_days || 0) * 14
-      ),
+      value: streakText,
+      percentage: Math.min(100, streak * 14),
       barColor: "bg-sky-500",
       textColor: "text-sky-600",
     },
     {
       label: "Mood Stability",
-      value: `${progress?.mood_stability?.percentage || 0}%`,
-      percentage: progress?.mood_stability?.percentage || 0,
+      value: stability === null ? "—" : `${stability}%`,
+      percentage: stability ?? 0,
       barColor: "bg-brand-500",
       textColor: "text-brand-600",
     },
@@ -350,11 +333,11 @@ const Dashboard: React.FC = () => {
                               {/* Label */}
                               <span className="text-[9px] text-gray-400 mt-1.5 select-none">
                                 {timeRange <= 7
-                                  ? new Date(day.date).toLocaleDateString(
+                                  ? new Date(`${day.date}T00:00`).toLocaleDateString(
                                       "en",
                                       { weekday: "short" }
                                     )
-                                  : new Date(day.date).getDate()}
+                                  : new Date(`${day.date}T00:00`).getDate()}
                               </span>
                             </div>
                           );
@@ -450,13 +433,13 @@ const Dashboard: React.FC = () => {
                     </div>
                   )}
 
-                  {emotionData?.emotional_landscape?.dominant_emotion && (
+                  {dominantEmotion && (
                     <div className="mt-5 pt-4 border-t border-gray-50">
                       <p className="text-xs text-gray-400 mb-0.5">
                         Dominant emotion
                       </p>
                       <p className="text-sm font-semibold text-gray-800">
-                        {emotionData.emotional_landscape.dominant_emotion}
+                        {dominantEmotion}
                       </p>
                     </div>
                   )}
@@ -495,24 +478,16 @@ const Dashboard: React.FC = () => {
                   </h2>
                 </div>
                 <p className="text-sm text-gray-500 leading-relaxed">
-                  {mounted && emotionData ? (
-                    <TypeAnimation
-                      sequence={[
-                        `Your mood tracking shows ${goodDaysData.percentage}% good days over the last ${timeRange} days. ${
-                          moodImprovement?.message || ""
-                        } Your journaling streak is ${
-                          progress?.journaling_streak?.current_days || 0
-                        } days, with a mood stability of ${
-                          progress?.mood_stability?.percentage || 0
-                        }%. ${
-                          emotionalLandscape[0]?.name || "Neutral"
-                        } is your dominant emotion recently.`,
-                      ]}
-                      wrapper="span"
-                      speed={90}
-                      repeat={0}
-                    />
-                  ) : null}
+                  {[
+                    hasGoodDays
+                      ? `${goodDaysData.count} of your ${goodDaysData.total} analyzed days were good ones.`
+                      : "Your moods are worked out overnight, so check back tomorrow.",
+                    `Your journaling streak is ${streakText}.`,
+                    stability !== null && `Your mood stability is ${stability}%.`,
+                    dominantEmotion && `${dominantEmotion} showed up the most.`,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                 </p>
               </div>
             </>

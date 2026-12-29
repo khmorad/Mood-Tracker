@@ -47,6 +47,11 @@ async def update_account_profile(
         elif password:
             update_data["password"] = get_password_hash(password)
 
+        new_email = update_data.get("email")
+        if new_email and new_email != current_user["email"]:
+            if users_service.get_user_by_email(new_email):
+                raise HTTPException(status_code=400, detail="Email already registered")
+
         if not update_data:
             refreshed_user = users_service.get_user_by_id(current_user["user_id"])
             if not refreshed_user:

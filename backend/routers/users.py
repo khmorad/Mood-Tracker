@@ -1,107 +1,44 @@
-from fastapi import APIRouter, HTTPException, Query
-from typing import List, Optional
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ..schemas.user_schemas import UserCreate, User, UserUpdate
+from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..middleware.auth import get_current_user_dependency, require_own_id
+from ..schemas.user_schemas import UserUpdate
 from ..services.users_service import users_service
-from ..utils.jwt_utils import get_password_hash
+from .account import update_account_profile
 
 router = APIRouter(prefix="/users", tags=["users"])
 
+# New accounts are made in auth.py (/users/register), which hashes the password.
+
+
 @router.get("/", response_model=List[dict])
-async def get_users(email: Optional[str] = Query(None)):
-    """Get all users or filter by email"""
-    try:
-        if email:
-            user = users_service.get_user_by_email(email)
-            return [user] if user else []
-        else:
-            # Get all users using Supabase
-            client = users_service.client
-            result = client.table("user").select("*").execute()
-            return result.data or []
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+async def get_users(current_user: dict = Depends(get_current_user_dependency)):
+    """The logged-in user, as a list"""
+    return [current_user]
 
-@router.post("/", response_model=dict)
-async def create_user(user: UserCreate):
-    """Create a new user"""
-    try:
-        user_data = {
-            "user_id": user.user_id,
-            "email": user.email,
-            "password": user.password,
-            "profile_picture": user.profile_picture,
-            "gender": user.gender,
-            "preferred_language": user.preferred_language,
-            "phone_number": user.phone_number,
-            "date_of_birth": user.date_of_birth,
-            "first_name": user.first_name,
-            "middle_name": user.middle_name,
-            "last_name": user.last_name,
-            "diagnosis_status": user.diagnosis_status
-        }
-        
-        created_user = users_service.create_user(user_data)
-        
-        return {
-            "user_id": user.user_id,
-            "email": user.email,
-            "message": "User created successfully"
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/{user_id}", response_model=dict)
-async def get_user(user_id: str):
-    """Get a specific user by ID"""
-    try:
-        user = users_service.get_user_by_id(user_id)
-        
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found")
-        
-        return user
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+@router.get("/{user_id}", response_model=dict, dependencies=[Depends(require_own_id)])
+async def get_user(
+    user_id: str, current_user: dict = Depends(get_current_user_dependency)
+):
+    return current_user
 
-@router.put("/{user_id}", response_model=dict)
-async def update_user(user_id: str, user_update: UserUpdate):
-    """Update a user"""
-    try:
-        # Check if user exists
-        existing_user = users_service.get_user_by_id(user_id)
-        if not existing_user:
-            raise HTTPException(status_code=404, detail="User not found")
-        
-        user_data = user_update.model_dump(exclude_unset=True)
-        if user_data.get("password"):
-            user_data["password"] = get_password_hash(user_data["password"])
-        
-        users_service.update_user(user_id, user_data)
-        return {"message": "User updated successfully"}
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+
+@router.put("/{user_id}", response_model=dict, dependencies=[Depends(require_own_id)])
+async def update_user(
+    user_id: str,
+    user_update: UserUpdate,
+    current_user: dict = Depends(get_current_user_dependency),
+):
+    await update_account_profile(user_update, current_user)
+    return {"message": "User updated successfully"}
+
 
 @router.delete("/{user_id}")
-async def delete_user(user_id: str):
-    """Delete a user"""
+async def delete_user(user_id: str = Depends(require_own_id)):
     try:
-        # First check if user exists
-        existing_user = users_service.get_user_by_id(user_id)
-        if not existing_user:
-            raise HTTPException(status_code=404, detail="User not found")
-        
-        # Delete the user
         users_service.delete_user(user_id)
-        
         return {"message": "User deleted successfully"}
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
