@@ -45,7 +45,7 @@ const Dashboard: React.FC = () => {
       <Layout>
         <div className="min-h-screen bg-gray-50 mt-14 flex items-center justify-center">
           <div className="text-center">
-            <div className="w-10 h-10 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-10 h-10 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-sm text-gray-400">Loading your insights…</p>
           </div>
         </div>
@@ -66,7 +66,7 @@ const Dashboard: React.FC = () => {
             <p className="text-sm text-gray-400 mb-5">{error}</p>
             <button
               onClick={refetch}
-              className="bg-violet-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors"
+              className="bg-brand-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-brand-700 transition-colors"
             >
               Try Again
             </button>
@@ -192,8 +192,8 @@ const Dashboard: React.FC = () => {
       label: "Mood Stability",
       value: `${progress?.mood_stability?.percentage || 0}%`,
       percentage: progress?.mood_stability?.percentage || 0,
-      barColor: "bg-violet-500",
-      textColor: "text-violet-600",
+      barColor: "bg-brand-500",
+      textColor: "text-brand-600",
     },
   ];
 
@@ -224,7 +224,7 @@ const Dashboard: React.FC = () => {
                     onClick={() => setTimeRange(d)}
                     className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
                       timeRange === d
-                        ? "bg-violet-600 text-white shadow-sm"
+                        ? "bg-brand-600 text-white shadow-sm"
                         : "text-gray-500 hover:text-gray-800"
                     }`}
                   >
@@ -245,8 +245,8 @@ const Dashboard: React.FC = () => {
           {/* ── Empty state ────────────────────────────────── */}
           {!hasAnyData && (
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center mb-8">
-              <div className="w-16 h-16 bg-violet-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <PenLine className="w-7 h-7 text-violet-400" />
+              <div className="w-16 h-16 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <PenLine className="w-7 h-7 text-brand-400" />
               </div>
               <h2 className="text-xl font-bold text-gray-900 mb-2">
                 Start your mood journey
@@ -257,7 +257,7 @@ const Dashboard: React.FC = () => {
               </p>
               <button
                 onClick={() => (window.location.href = "/mood-tracking")}
-                className="inline-flex items-center gap-2 bg-violet-600 text-white px-6 py-2.5 rounded-xl font-medium text-sm hover:bg-violet-700 transition-colors"
+                className="inline-flex items-center gap-2 bg-brand-600 text-white px-6 py-2.5 rounded-xl font-medium text-sm hover:bg-brand-700 transition-colors"
               >
                 Write First Entry <ChevronRight className="w-4 h-4" />
               </button>
@@ -343,7 +343,7 @@ const Dashboard: React.FC = () => {
                               {/* Bar */}
                               <div
                                 className={`w-full rounded-t-md transition-colors duration-150 ${
-                                  isHovered ? "bg-violet-500" : "bg-violet-200"
+                                  isHovered ? "bg-brand-500" : "bg-brand-200"
                                 }`}
                                 style={{ height: `${pct}%` }}
                               />
@@ -403,7 +403,7 @@ const Dashboard: React.FC = () => {
                       <p className="text-sm">No mood data for this period</p>
                       <button
                         onClick={() => (window.location.href = "/mood-tracking")}
-                        className="text-xs text-violet-600 hover:underline"
+                        className="text-xs text-brand-600 hover:underline"
                       >
                         Start journaling →
                       </button>
@@ -489,7 +489,7 @@ const Dashboard: React.FC = () => {
               {/* Row 3: Analysis */}
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Activity className="w-4 h-4 text-violet-400" />
+                  <Activity className="w-4 h-4 text-brand-400" />
                   <h2 className="font-semibold text-gray-900">
                     Progress Analysis
                   </h2>
@@ -522,7 +522,7 @@ const Dashboard: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => (window.location.href = "/mood-tracking")}
-              className="inline-flex items-center gap-2 bg-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors"
+              className="inline-flex items-center gap-2 bg-brand-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-brand-700 transition-colors"
             >
               <PenLine className="w-4 h-4" />
               {hasAnyData ? "New Entry" : "Start Journaling"}

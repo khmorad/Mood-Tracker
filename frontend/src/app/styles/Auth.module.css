@@ -7,13 +7,14 @@
   align-items: center;
   font-family: 'Montserrat', sans-serif;
   min-height: 100vh;
-  background: #f6f5f7;
+  background: #f6f8f4;
+  padding: 88px 16px 32px;
 }
 
 .authContainer .container {
   background-color: #fff;
-  border-radius: 10px;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(18, 58, 46, 0.16);
   position: relative;
   overflow: hidden;
   width: 850px;
@@ -29,7 +30,8 @@
   top: 0;
   height: 100%;
   transition: all 0.6s ease-in-out;
-  width: 45%;
+  width: 50%;
+  box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -80,7 +82,7 @@
 }
 
 .authContainer .overlay {
-  background: linear-gradient(to right, #267ffb, #e641ff);
+  background: linear-gradient(to bottom, #f7f4e6, #e3f1ea 55%, #cfe8ea);
   position: relative;
   left: -100%;
   height: 100%;
@@ -98,6 +100,8 @@
 /* Overlay Panels */
 .authContainer .overlayPanel {
   position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -110,87 +114,238 @@
   transition: transform 0.6s ease-in-out;
 }
 
-.authContainer .overlayLeft { transform: translateX(-40%); }
-.authContainer .rightPanelActive .overlayLeft { transform: translateX(1); }
+.authContainer .overlayLeft { left: 0; transform: translateX(-20%); }
+.authContainer .rightPanelActive .overlayLeft { transform: translateX(0); }
 
 .authContainer .overlayRight { right: 0; transform: translateX(0); }
 .authContainer .rightPanelActive .overlayRight { transform: translateX(20%); }
 
+/* The logo's waves along the bottom of the sliding panel. Each picture
+   repeats every 1200 units, so it can drift sideways forever. */
+.authContainer .wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: 700px 100%;
+  transition: none;
+  animation: drift 18s linear infinite;
+}
+
+.authContainer .waveBack {
+  height: 38%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath fill='%23bfe0d0' d='M0 60 C200 10 400 10 600 60 S1000 110 1200 60 V240 H0Z'/%3E%3C/svg%3E");
+  animation-duration: 30s;
+}
+
+.authContainer .waveMiddle {
+  height: 28%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath fill='%238fcdd7' d='M0 60 C200 0 400 0 600 60 S1000 120 1200 60 V240 H0Z'/%3E%3C/svg%3E");
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+
+.authContainer .waveFront {
+  height: 18%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath fill='%234aa3b3' d='M0 60 C200 15 400 15 600 60 S1000 105 1200 60 V240 H0Z'/%3E%3C/svg%3E");
+  animation-duration: 16s;
+}
+
+@keyframes drift {
+  to {
+    background-position-x: -700px;
+  }
+}
+
 /* Buttons */
 .authContainer .button {
-  border-radius: 20px;
-  border: 1px solid #dc23f4;
-  background-color: #dc23f4;
-  color: #FFFFFF;
+  border: 1px solid #226d51;
+  border-radius: 999px;
+  background-color: #226d51;
+  color: #fff;
   font-size: 14px;
   font-weight: bold;
-  padding: 12px 45px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  transition: transform 80ms ease-in;
+  padding: 13px 44px;
+  margin-top: 12px;
+  letter-spacing: 0.5px;
   cursor: pointer;
-  margin-top: 10px;
   transition: 0.3s;
 }
+
 .authContainer .button:hover {
-  background-color: #1da3f0;
-  color: #ffffff;
+  background-color: #1b5843;
 }
+
 .authContainer .button.ghost {
-  background-color: transparent;
-  border-color: #FFFFFF;
-  
+  background-color: #fff;
+  border-color: #fff;
+  color: #1b5843;
+  box-shadow: 0 6px 18px rgba(18, 58, 46, 0.16);
+}
+
+.authContainer .button.ghost:hover {
+  transform: translateY(-2px);
 }
 
 .authContainer .button:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
-.authContainer .button:focus {
-  outline: none;
+.authContainer .button:focus-visible {
+  outline: 2px solid #338866;
+  outline-offset: 3px;
 }
 
-/* Input Fields */
-.authContainer .inputField {
-  background-color: #eee;
-  border: 1px solid #ddd;
-  padding: 12px 15px;
-  margin: 8px 0;
-  width: 90%;
-  border-radius: 5px;
-  font-size: 14px;
-}
-
-/* Header Styling */
-.authContainer h1 {
-  font-weight: bold;
-  margin: 0;
-  font-size: 24px;
-}
-
-/* Additional Styling */
-.authContainer p {
-  font-size: 14px;
-  font-weight: 300;
-  line-height: 20px;
-  letter-spacing: 0.5px;
-  margin: 10px 0 20px;
-}
-
-.authContainer .socialContainer a {
-  border: 1px solid #DDDDDD;
-  border-radius: 50%;
-  display: inline-flex;
-  justify-content: center;
+/* Forms */
+.authContainer form {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  margin: 0 5px;
-  height: 40px;
-  width: 40px;
-  font-size: 18px;
-  color: #333;
-  transition: background-color 0.3s ease;
+  width: 100%;
+  max-width: 300px;
 }
 
-.authContainer .socialContainer a:hover {
-  background-color: #ddd;
+/* 16px text, because iPhones zoom the page in on anything smaller */
+.authContainer .inputField {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  margin: 6px 0;
+  padding: 0 16px;
+  border: 1px solid #dfe7e1;
+  border-radius: 12px;
+  background-color: #f4f7f4;
+  color: #1f2937;
+  font-size: 16px;
+}
+
+.authContainer .inputField:focus {
+  outline: none;
+  border-color: #338866;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #d9ede2;
+}
+
+.authContainer h1 {
+  margin: 0 0 10px;
+  color: #174737;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.authContainer p {
+  margin: 0 0 16px;
+  color: #3f5a50;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.authContainer .error,
+.authContainer .success {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.authContainer .error {
+  background-color: #fdecea;
+  color: #b42318;
+}
+
+.authContainer .success {
+  background-color: #eef7f2;
+  color: #1b5843;
+}
+
+/* The form that has slid away can't be tabbed into */
+.authContainer .signUpContainer,
+.authContainer .rightPanelActive .signInContainer {
+  visibility: hidden;
+}
+
+.authContainer .rightPanelActive .signUpContainer {
+  visibility: visible;
+}
+
+/* Phones: the same slide, but up and down, so each form gets the full width */
+@media (max-width: 767px) {
+  .authContainer .container {
+    --panel: 210px;
+    --form: 430px;
+    height: calc(var(--panel) + var(--form));
+    max-width: 420px;
+  }
+
+  .authContainer .formContainer {
+    top: var(--panel);
+    width: 100%;
+    height: var(--form);
+    box-sizing: border-box;
+    padding: 20px 24px;
+  }
+
+  .authContainer .rightPanelActive .signInContainer,
+  .authContainer .rightPanelActive .signUpContainer {
+    transform: translateY(calc(var(--panel) * -1));
+  }
+
+  .authContainer .overlayContainer {
+    left: 0;
+    width: 100%;
+    height: var(--panel);
+  }
+
+  .authContainer .rightPanelActive .overlayContainer {
+    transform: translateY(var(--form));
+  }
+
+  .authContainer .overlay {
+    left: 0;
+    width: 100%;
+  }
+
+  .authContainer .rightPanelActive .overlay {
+    transform: none;
+  }
+
+  .authContainer .overlayPanel {
+    width: 100%;
+    padding: 0 24px 14px;
+    transition: opacity 0.4s ease-in-out, transform 0.6s ease-in-out,
+      visibility 0.4s;
+  }
+
+  .authContainer .overlayPanel .button {
+    margin-top: 0;
+  }
+
+  .authContainer .overlayPanel p {
+    margin-bottom: 14px;
+  }
+
+  .authContainer .overlayLeft,
+  .authContainer .rightPanelActive .overlayRight {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px);
+  }
+
+  .authContainer .rightPanelActive .overlayLeft,
+  .authContainer .overlayRight {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .authContainer * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -11,7 +11,7 @@ interface PricingCardProps {
   features: string[];
   isPopular?: boolean;
   buttonText: string;
-  gradient: string;
+  color: string;
   onClick?: () => void;
   disabled?: boolean;
 }
@@ -24,7 +24,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
   features,
   isPopular = false,
   buttonText,
-  gradient,
+  color,
   onClick,
   disabled = false,
 }) => {
@@ -32,7 +32,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
     <motion.div
       className={`relative bg-white/20 backdrop-blur-lg rounded-3xl p-8 shadow-xl border transition-all duration-300 ${
         isPopular
-          ? "border-purple-400 scale-105 shadow-2xl"
+          ? "border-brand-400 scale-105 shadow-2xl"
           : "border-white/30 hover:border-white/50"
       } ${disabled ? "opacity-75" : ""}`}
       whileHover={{
@@ -45,12 +45,12 @@ const PricingCard: React.FC<PricingCardProps> = ({
     >
       {isPopular && (
         <motion.div
-          className="absolute -top-4 left-1/2 transform -translate-x-1/2"
+          className="absolute -top-4 inset-x-0 flex justify-center"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.3 }}
         >
-          <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-full text-sm font-semibold flex items-center gap-2">
+          <div className="bg-brand-600 text-white px-6 py-2 rounded-full text-sm font-semibold flex items-center gap-2 whitespace-nowrap">
             <Star className="w-4 h-4" />
             Most Popular
           </div>
@@ -98,7 +98,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
       </ul>
 
       <motion.button
-        className={`w-full bg-gradient-to-r ${gradient} text-white py-4 rounded-2xl font-semibold text-lg shadow-lg transition-all duration-300 ${
+        className={`w-full ${color} text-white py-4 rounded-2xl font-semibold text-lg shadow-lg transition-all duration-300 ${
           disabled
             ? "opacity-60 cursor-not-allowed bg-gray-400"
             : "hover:shadow-xl"

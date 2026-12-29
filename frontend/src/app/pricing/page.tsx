@@ -17,9 +17,7 @@ import {
 import Navbar from "../components/Navbar";
 import Background from "../components/Background";
 import PricingCard from "../components/PricingCard";
-import AnimatedBackground from "../components/AnimatedBackground";
-import SimpleBackground from "../components/SimpleBackground";
-import Safe3DScene from "../components/Safe3DScene";
+import SiteBackground from "../components/SiteBackground";
 import Footer from "../components/Footer";
 
 interface User {
@@ -38,7 +36,6 @@ interface ValidationError {
 
 const PricingPage: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [useSimpleBackground, setUseSimpleBackground] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -52,19 +49,10 @@ const PricingPage: React.FC = () => {
     if (user) {
       setUser(user);
     }
-
-    // Check if WebGL is supported
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-      if (!gl) {
-        setUseSimpleBackground(true);
-      }
-    } catch {
-      setUseSimpleBackground(true);
-    }
   }, []);
+
+  // Visitors who aren't logged in have no plan yet
+  const hasPaidPlan = !!user?.subscriptionTier && user.subscriptionTier !== "Free";
 
   const clearMessages = () => {
     setSuccessMessage(null);
@@ -226,7 +214,7 @@ const PricingPage: React.FC = () => {
       ],
       buttonText:
         user?.subscriptionTier === "Free" ? "Current Plan" : "Get Started Free",
-      gradient: "from-gray-500 to-gray-600",
+      color: "bg-gray-600",
       disabled: user?.subscriptionTier === "Free",
     },
     {
@@ -247,7 +235,7 @@ const PricingPage: React.FC = () => {
         user?.subscriptionTier === "Plus"
           ? "Current Plan"
           : "Start 7-Day Free Trial",
-      gradient: "from-purple-500 to-pink-500",
+      color: "bg-brand-600",
       disabled: user?.subscriptionTier === "Plus",
     },
     {
@@ -268,7 +256,7 @@ const PricingPage: React.FC = () => {
         user?.subscriptionTier === "Professional"
           ? "Current Plan"
           : "Get Lifetime Access",
-      gradient: "from-blue-500 to-indigo-500",
+      color: "bg-tide-700",
       disabled: user?.subscriptionTier === "Professional",
     },
   ];
@@ -313,9 +301,9 @@ const PricingPage: React.FC = () => {
 
   if (!isClient) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-200 via-purple-200 to-blue-200 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
-          <div className="w-20 h-20 bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl">
+          <div className="w-20 h-20 bg-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl">
             <Flower2 className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">Loading...</h1>
@@ -330,10 +318,7 @@ const PricingPage: React.FC = () => {
       <Navbar />
       <div className="min-h-screen relative overflow-hidden mt-10">
         {/* Background */}
-        {useSimpleBackground ? <SimpleBackground /> : <AnimatedBackground />}
-
-        {/* 3D Background Scene */}
-        {!useSimpleBackground && <Safe3DScene />}
+        <SiteBackground />
 
         {/* Success/Error Messages */}
         {(successMessage || errorMessage) && (
@@ -366,7 +351,7 @@ const PricingPage: React.FC = () => {
           >
             <div className="bg-white rounded-2xl p-8 shadow-2xl">
               <div className="flex items-center space-x-4">
-                <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
                 <span className="text-lg font-medium text-gray-800">
                   Activating your plan...
                 </span>
@@ -378,7 +363,7 @@ const PricingPage: React.FC = () => {
         {/* Main Content */}
         <div className="relative z-10 container mx-auto px-6 py-20">
           {/* Current Plan Status */}
-          {user?.subscriptionTier && user.subscriptionTier !== "Free" && (
+          {hasPaidPlan && user && (
             <motion.div
               className="text-center mb-12"
               initial={{ opacity: 0, y: 20 }}
@@ -415,9 +400,9 @@ const PricingPage: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              <Star className="w-5 h-5 text-purple-600" />
+              <Star className="w-5 h-5 text-brand-600" />
               <span className="text-gray-700 font-medium">
-                {user?.subscriptionTier !== "Free"
+                {hasPaidPlan
                   ? "Manage Your Subscription"
                   : "Choose Your Mental Health Journey"}
               </span>
@@ -429,11 +414,11 @@ const PricingPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
             >
-              {user?.subscriptionTier !== "Free" ? (
+              {hasPaidPlan ? (
                 <>
                   Your
                   <br />
-                  <span className="bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                  <span className="text-brand-600">
                     Current Plan
                   </span>
                 </>
@@ -441,7 +426,7 @@ const PricingPage: React.FC = () => {
                 <>
                   Simple
                   <br />
-                  <span className="bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                  <span className="text-brand-600">
                     Transparent Pricing
                   </span>
                 </>
@@ -454,7 +439,7 @@ const PricingPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              {user?.subscriptionTier !== "Free"
+              {hasPaidPlan
                 ? "You have access to premium features. Explore other plans or manage your current subscription below."
                 : "Start free and upgrade when you're ready. All plans include our core mood tracking features with no hidden fees."}
             </motion.p>
@@ -490,21 +475,21 @@ const PricingPage: React.FC = () => {
               Feature Comparison
             </h2>
 
-            <div className="bg-white/20 backdrop-blur-lg rounded-3xl p-8 shadow-xl border border-white/30">
+            <div className="bg-white/70 backdrop-blur-lg rounded-3xl p-3 sm:p-8 shadow-xl border border-white/80">
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full text-xs sm:text-base">
                   <thead>
                     <tr className="border-b border-white/30">
-                      <th className="text-left py-4 px-4 font-semibold text-gray-800">
+                      <th className="text-left py-4 px-1.5 sm:px-4 font-semibold text-gray-800">
                         Features
                       </th>
-                      <th className="text-center py-4 px-4 font-semibold text-gray-800">
+                      <th className="text-center py-4 px-1.5 sm:px-4 font-semibold text-gray-800">
                         Free
                       </th>
-                      <th className="text-center py-4 px-4 font-semibold text-gray-800">
+                      <th className="text-center py-4 px-1.5 sm:px-4 font-semibold text-gray-800">
                         Premium
                       </th>
-                      <th className="text-center py-4 px-4 font-semibold text-gray-800">
+                      <th className="text-center py-4 px-1.5 sm:px-4 font-semibold text-gray-800">
                         Professional
                       </th>
                     </tr>
@@ -518,13 +503,13 @@ const PricingPage: React.FC = () => {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.1 }}
                       >
-                        <td className="py-4 px-4 flex items-center gap-3">
-                          {feature.icon}
+                        <td className="py-4 px-1.5 sm:px-4 flex items-center gap-3">
+                          <span className="hidden sm:inline">{feature.icon}</span>
                           <span className="text-gray-700 font-medium">
                             {feature.name}
                           </span>
                         </td>
-                        <td className="text-center py-4 px-4">
+                        <td className="text-center py-4 px-1.5 sm:px-4">
                           {typeof feature.free === "boolean" ? (
                             feature.free ? (
                               <Check className="w-5 h-5 text-green-500 mx-auto" />
@@ -537,7 +522,7 @@ const PricingPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="text-center py-4 px-4">
+                        <td className="text-center py-4 px-1.5 sm:px-4">
                           {typeof feature.premium === "boolean" ? (
                             feature.premium ? (
                               <Check className="w-5 h-5 text-green-500 mx-auto" />
@@ -550,7 +535,7 @@ const PricingPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="text-center py-4 px-4">
+                        <td className="text-center py-4 px-1.5 sm:px-4">
                           {typeof feature.professional === "boolean" ? (
                             feature.professional ? (
                               <Check className="w-5 h-5 text-green-500 mx-auto" />
@@ -578,7 +563,7 @@ const PricingPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
           >
-            {user?.subscriptionTier === "Free" ? (
+            {!hasPaidPlan ? (
               <>
                 <h3 className="text-3xl font-bold text-gray-800 mb-4">
                   Ready to Start Your Journey?
@@ -588,7 +573,7 @@ const PricingPage: React.FC = () => {
                   health. Start with our free plan and upgrade anytime.
                 </p>
                 <motion.button
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 mx-auto"
+                  className="bg-brand-600 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 mx-auto"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => activatePlan("Free")}
@@ -610,7 +595,7 @@ const PricingPage: React.FC = () => {
                     : " Continue your mental health journey with premium features."}
                 </p>
                 <motion.button
-                  className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 mx-auto"
+                  className="bg-brand-600 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 mx-auto"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => (window.location.href = "/mood-tracking")}

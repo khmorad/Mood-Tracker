@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { CSSProperties, useState, useEffect } from "react";
-import bpdLogo from "../assets/bpdLogo.png";
+import logo from "../assets/logo.png";
 import "../styles/NavBar.css";
 import { jwtDecode } from "jwt-decode";
 import { clearStoredSubscription } from "../../utils/subscription";
@@ -49,7 +49,6 @@ const EnhancedNavbar: React.FC = () => {
           subscriptionTier: decoded.subscription_tier || "Free",
           subscriptionExpires: decoded.subscription_expires_at || undefined,
         });
-        console.log("[Navbar] Decoded JWT:", decoded);
       } catch (e) {
         console.error("[Navbar] Failed to decode JWT:", e);
         setUser(null);
@@ -97,8 +96,8 @@ const EnhancedNavbar: React.FC = () => {
           >
             <Image
               style={styles.logo}
-              src={bpdLogo}
-              alt="BPD Logo"
+              src={logo}
+              alt="Home"
               width={40}
               height={40}
               priority
@@ -110,7 +109,7 @@ const EnhancedNavbar: React.FC = () => {
           <li
             style={{
               ...styles.li,
-              backgroundColor: hovered === "home" ? "#2d333b" : "transparent",
+              backgroundColor: hovered === "home" ? "#f3f4f6" : "transparent",
             }}
             onMouseEnter={() => handleMouseEnter("home")}
             onMouseLeave={handleMouseLeave}
@@ -125,7 +124,7 @@ const EnhancedNavbar: React.FC = () => {
           <li
             style={{
               ...styles.li,
-              backgroundColor: hovered === "about" ? "#2d333b" : "transparent",
+              backgroundColor: hovered === "about" ? "#f3f4f6" : "transparent",
             }}
             onMouseEnter={() => handleMouseEnter("about")}
             onMouseLeave={handleMouseLeave}
@@ -141,7 +140,7 @@ const EnhancedNavbar: React.FC = () => {
             style={{
               ...styles.li,
               backgroundColor:
-                hovered === "contact" ? "#2d333b" : "transparent",
+                hovered === "contact" ? "#f3f4f6" : "transparent",
             }}
             onMouseEnter={() => handleMouseEnter("contact")}
             onMouseLeave={handleMouseLeave}
@@ -154,7 +153,7 @@ const EnhancedNavbar: React.FC = () => {
             style={{
               ...styles.li,
               backgroundColor:
-                hovered === "pricing" ? "#2d333b" : "transparent",
+                hovered === "pricing" ? "#f3f4f6" : "transparent",
             }}
             onMouseEnter={() => handleMouseEnter("pricing")}
             onMouseLeave={handleMouseLeave}
@@ -227,7 +226,7 @@ const EnhancedNavbar: React.FC = () => {
                 <button
                   style={{
                     ...styles.dropdownItem,
-                    background: "linear-gradient(to right, #8b5cf6, #ec4899)",
+                    background: "#226d51",
                     color: "white",
                     fontWeight: "600",
                   }}
@@ -245,7 +244,7 @@ const EnhancedNavbar: React.FC = () => {
                 <button
                   style={{
                     ...styles.dropdownItem,
-                    background: "linear-gradient(to right, #3b82f6, #8b5cf6)",
+                    background: "#226d51",
                     color: "white",
                     fontWeight: "600",
                   }}
@@ -286,9 +285,10 @@ const EnhancedNavbar: React.FC = () => {
 
 const styles: { [key: string]: CSSProperties } = {
   nav: {
-    backgroundColor: "#0d1117",
+    backgroundColor: "#ffffff",
+    borderBottom: "1px solid #e5e7eb",
     padding: "8px",
-    boxShadow: "0 2px 10px rgba(0, 0, 0, 0.1)",
+    boxShadow: "0 1px 6px rgba(17, 24, 39, 0.05)",
     position: "fixed",
     width: "100%",
     top: 0,
@@ -308,9 +308,8 @@ const styles: { [key: string]: CSSProperties } = {
     alignItems: "center",
   },
   logo: {
-    borderRadius: "10%",
-    width: "34px",
-    height: "34px",
+    width: "36px",
+    height: "36px",
   },
   logoLink: {
     background: "none",
@@ -320,7 +319,7 @@ const styles: { [key: string]: CSSProperties } = {
   ul: {
     display: "flex",
     justifyContent: "center",
-    gap: "1.5rem",
+    gap: "clamp(0rem, 1.6vw, 1.5rem)",
     listStyleType: "none",
     margin: 0,
     padding: 0,
@@ -328,16 +327,16 @@ const styles: { [key: string]: CSSProperties } = {
     textAlign: "center",
   },
   li: {
-    padding: "0.5rem 1rem",
+    padding: "0.5rem clamp(0.3rem, 1.4vw, 1rem)",
     borderRadius: "0.375rem",
     transition: "background-color 0.3s ease",
   },
   link: {
     background: "none",
     border: "none",
-    color: "#c9d1d9",
+    color: "#374151",
     textDecoration: "none",
-    fontSize: "1rem",
+    fontSize: "clamp(0.8rem, 2.4vw, 1rem)",
     fontWeight: "500",
     cursor: "pointer",
   },

@@ -22,8 +22,8 @@ class EmotionAnalyzer:
 
         try:
             genai.configure(api_key=self.gemini_api_key)
-            self.model = genai.GenerativeModel('gemini-2.5-flash')
-            logger.info({"event": "init_ok", "service": "emotion_analyzer", "model": "gemini-2.5-flash"})
+            self.model = genai.GenerativeModel('gemini-3.5-flash-lite')
+            logger.info({"event": "init_ok", "service": "emotion_analyzer", "model": "gemini-3.5-flash-lite"})
         except Exception:
             logger.exception({"event": "init_failed", "service": "emotion_analyzer"})
             raise

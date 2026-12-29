@@ -168,7 +168,7 @@ export default function AccountPage() {
   if (loading) {
     return (
       <>
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f5f3ff,_#f8fafc_55%,_#ffffff)] pt-24">
+        <div className="min-h-screen bg-paper pt-24">
           <div className="mx-auto flex max-w-5xl items-center justify-center px-4 py-24">
             <div className="rounded-3xl border border-gray-200 bg-white/90 px-8 py-10 shadow-sm">
               <div className="flex items-center gap-3 text-gray-600">
@@ -184,9 +184,9 @@ export default function AccountPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#eef2ff,_#f8fafc_45%,_#ffffff)] pt-24">
+      <div className="min-h-screen bg-paper pt-24">
         <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="mb-8 rounded-[32px] border border-slate-200 bg-slate-900 px-8 py-10 text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
+          <div className="mb-8 rounded-[32px] border border-slate-200 bg-brand-800 px-8 py-10 text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <div>
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200">
@@ -228,7 +228,7 @@ export default function AccountPage() {
               className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm"
             >
               <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-2xl bg-blue-50 p-3 text-blue-600">
+                <div className="rounded-2xl bg-brand-50 p-3 text-brand-600">
                   <UserRound className="h-5 w-5" />
                 </div>
                 <div>
@@ -251,7 +251,7 @@ export default function AccountPage() {
                     onChange={(e) =>
                       handleFieldChange("first_name", e.target.value)
                     }
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -264,7 +264,7 @@ export default function AccountPage() {
                     onChange={(e) =>
                       handleFieldChange("last_name", e.target.value)
                     }
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -277,7 +277,7 @@ export default function AccountPage() {
                     onChange={(e) =>
                       handleFieldChange("middle_name", e.target.value)
                     }
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -289,7 +289,7 @@ export default function AccountPage() {
                     type="email"
                     value={form.email}
                     onChange={(e) => handleFieldChange("email", e.target.value)}
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -302,7 +302,7 @@ export default function AccountPage() {
                     onChange={(e) =>
                       handleFieldChange("phone_number", e.target.value)
                     }
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -316,7 +316,7 @@ export default function AccountPage() {
                     onChange={(e) =>
                       handleFieldChange("date_of_birth", e.target.value)
                     }
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -327,7 +327,7 @@ export default function AccountPage() {
                   <input
                     value={form.gender}
                     onChange={(e) => handleFieldChange("gender", e.target.value)}
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
 
@@ -340,7 +340,7 @@ export default function AccountPage() {
                     onChange={(e) =>
                       handleFieldChange("preferred_language", e.target.value)
                     }
-                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
               </div>
@@ -354,7 +354,7 @@ export default function AccountPage() {
                   onChange={(e) =>
                     handleFieldChange("diagnosis_status", e.target.value)
                   }
-                  className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                 />
               </label>
 
@@ -371,7 +371,7 @@ export default function AccountPage() {
                       handleFieldChange("password", e.target.value)
                     }
                     placeholder="Leave blank to keep your current password"
-                    className="w-full rounded-2xl border border-gray-200 py-3 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-2xl border border-gray-200 py-3 pl-11 pr-4 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </div>
               </label>
@@ -380,7 +380,7 @@ export default function AccountPage() {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-brand-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {savingProfile ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -395,7 +395,7 @@ export default function AccountPage() {
             <div className="space-y-6">
               <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="mb-5 flex items-center gap-3">
-                  <div className="rounded-2xl bg-violet-50 p-3 text-violet-600">
+                  <div className="rounded-2xl bg-brand-50 p-3 text-brand-600">
                     <CreditCard className="h-5 w-5" />
                   </div>
                   <div>

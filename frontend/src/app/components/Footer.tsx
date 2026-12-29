@@ -35,9 +35,9 @@ const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="relative bg-gradient-to-br from-gray-900 via-purple-900 to-blue-900 text-white">
+    <footer className="relative bg-brand-900 text-white">
       {/* Decorative top border */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500"></div>
+      <div className="absolute top-0 left-0 right-0 h-1 bg-brand-600"></div>
 
       <div className="container mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -50,7 +50,7 @@ const Footer: React.FC = () => {
             viewport={{ once: true }}
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-brand-600 rounded-xl flex items-center justify-center">
                 <Heart className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-2xl font-bold">MSA Support</h3>
@@ -88,7 +88,7 @@ const Footer: React.FC = () => {
                 <li key={index}>
                   <a
                     href={link.href}
-                    className="text-gray-300 hover:text-purple-300 transition-colors duration-300"
+                    className="text-gray-300 hover:text-brand-300 transition-colors duration-300"
                   >
                     {link.name}
                   </a>
@@ -110,7 +110,7 @@ const Footer: React.FC = () => {
                 <li key={index}>
                   <a
                     href={link.href}
-                    className="text-gray-300 hover:text-purple-300 transition-colors duration-300"
+                    className="text-gray-300 hover:text-brand-300 transition-colors duration-300"
                   >
                     {link.name}
                   </a>
@@ -132,7 +132,7 @@ const Footer: React.FC = () => {
                 <li key={index}>
                   <a
                     href={link.href}
-                    className="text-gray-300 hover:text-purple-300 transition-colors duration-300"
+                    className="text-gray-300 hover:text-brand-300 transition-colors duration-300"
                   >
                     {link.name}
                   </a>

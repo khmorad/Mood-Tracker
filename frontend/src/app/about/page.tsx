@@ -5,13 +5,13 @@ import Image from "next/image";
 
 const AboutUsPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-paper">
       {/* Hero Section */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"></div>
-        <div className="relative z-10 container mx-auto px-4 py-20">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-6">
+        <div className="absolute inset-0 bg-brand-100/60"></div>
+        <div className="relative z-10 container mx-auto px-4 pt-32 pb-16">
+          <div className="text-center">
+            <h1 className="text-5xl md:text-7xl font-bold text-brand-600 mb-6">
               Meet Our Team
             </h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
@@ -58,7 +58,7 @@ const AboutUsPage: React.FC = () => {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
-                <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-16 h-16 bg-brand-600 rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg
                     className="w-8 h-8 text-white"
                     fill="none"
@@ -82,7 +82,7 @@ const AboutUsPage: React.FC = () => {
                 </p>
               </div>
               <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
-                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-16 h-16 bg-tide-600 rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg
                     className="w-8 h-8 text-white"
                     fill="none"
@@ -106,7 +106,7 @@ const AboutUsPage: React.FC = () => {
                 </p>
               </div>
               <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
-                <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-16 h-16 bg-brand-800 rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg
                     className="w-8 h-8 text-white"
                     fill="none"
@@ -145,10 +145,10 @@ const AboutUsPage: React.FC = () => {
             love to hear from you.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+            <button className="bg-brand-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105">
               Contact Us
             </button>
-            <button className="border-2 border-purple-600 text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300">
+            <button className="border-2 border-brand-600 text-brand-600 px-8 py-3 rounded-full font-semibold hover:bg-brand-600 hover:text-white transition-all duration-300">
               Learn More
             </button>
           </div>
@@ -176,15 +176,15 @@ const TeamMember: React.FC<{
             height={128}
             className="w-32 h-32 rounded-full object-cover shadow-lg group-hover:shadow-xl transition-all duration-300"
           />
-          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div className="absolute inset-0 rounded-full bg-brand-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         </div>
       </div>
 
       <div className="text-center mb-6">
-        <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-purple-600 transition-colors duration-300">
+        <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-brand-600 transition-colors duration-300">
           {name}
         </h3>
-        <p className="text-lg text-purple-600 font-semibold mb-4">{role}</p>
+        <p className="text-lg text-brand-600 font-semibold mb-4">{role}</p>
         <p className="text-gray-600 leading-relaxed">{bio}</p>
       </div>
 
@@ -192,7 +192,7 @@ const TeamMember: React.FC<{
         {skills.map((skill, index) => (
           <span
             key={index}
-            className="px-3 py-1 bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 rounded-full text-sm font-medium"
+            className="px-3 py-1 bg-brand-50 text-brand-800 rounded-full text-sm font-medium"
           >
             {skill}
           </span>

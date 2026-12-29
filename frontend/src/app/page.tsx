@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   BarChart3,
   Heart,
-  Sparkles,
+  Leaf,
   ArrowRight,
   Shield,
   TrendingUp,
@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Background from "./components/Background";
-import SimpleBackground from "./components/SimpleBackground";
+import SiteBackground from "./components/SiteBackground";
 import Footer from "./components/Footer";
 import {
   motion,
@@ -24,12 +24,6 @@ import {
   useSpring,
   useMotionValue,
 } from "framer-motion";
-import dynamic from "next/dynamic";
-
-// Dynamically imported — avoids SSR issues with Three.js & window refs
-const ScrollCanvas = dynamic(() => import("./components/ScrollCanvas"), {
-  ssr: false,
-});
 
 // ─── TiltCard ─────────────────────────────────────────────────────────────────
 // 3D spring-based tilt that follows the mouse
@@ -74,7 +68,6 @@ const TiltCard: React.FC<TiltCardProps> = ({ children, className, onClick }) => 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 const Page: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [webgl, setWebgl] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 0.18], [0, -110]);
@@ -82,20 +75,12 @@ const Page: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true);
-    try {
-      const c = document.createElement("canvas");
-      const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
-      setWebgl(!!gl);
-    } catch {
-      setWebgl(false);
-    }
-
   }, []);
 
   if (!isClient) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-200 via-purple-200 to-blue-200 flex items-center justify-center">
-        <div className="w-20 h-20 bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 rounded-2xl animate-pulse shadow-xl" />
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="w-20 h-20 bg-brand-600 rounded-2xl animate-pulse shadow-xl" />
       </div>
     );
   }
@@ -128,8 +113,8 @@ const Page: React.FC = () => {
       title: "Smart Mood Tracking",
       description:
         "Log your emotions daily and watch patterns emerge. Analytics reveal what affects your mood most — helping you make real, lasting changes.",
-      gradient: "from-purple-500 to-pink-500",
-      glow: "rgba(168,85,247,0.18)",
+      tile: "bg-brand-600",
+      glow: "rgba(34,109,81,0.12)",
       href: "/mood-tracking",
     },
     {
@@ -137,8 +122,8 @@ const Page: React.FC = () => {
       title: "Powerful Analytics",
       description:
         "Beautiful charts and insights that turn raw data into clarity. Understand your emotional cycles and what drives them.",
-      gradient: "from-blue-500 to-indigo-500",
-      glow: "rgba(99,102,241,0.18)",
+      tile: "bg-tide-600",
+      glow: "rgba(44,139,157,0.12)",
       href: "/mood-tracking",
     },
     {
@@ -146,8 +131,8 @@ const Page: React.FC = () => {
       title: "Private & Secure",
       description:
         "Your mental health data is deeply personal. We encrypt everything and never sell your information. Your journey, your data.",
-      gradient: "from-emerald-500 to-teal-500",
-      glow: "rgba(16,185,129,0.18)",
+      tile: "bg-brand-800",
+      glow: "rgba(44,139,157,0.12)",
       href: "/about",
     },
     {
@@ -155,8 +140,8 @@ const Page: React.FC = () => {
       title: "Crisis Support",
       description:
         "Professional help and emergency resources are one tap away. You are never alone — support is always within reach.",
-      gradient: "from-rose-500 to-orange-500",
-      glow: "rgba(239,68,68,0.18)",
+      tile: "bg-[#cf5f43]",
+      glow: "rgba(44,139,157,0.12)",
       href: "#crisis",
     },
   ];
@@ -189,8 +174,8 @@ const Page: React.FC = () => {
       <Background />
       <Navbar />
 
-      {/* ── Global 3D Background ─────────────────────────────────── */}
-      {webgl ? <ScrollCanvas /> : <SimpleBackground />}
+      {/* ── Background ───────────────────────────────────────────── */}
+      <SiteBackground />
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex flex-col items-center justify-center px-6 text-center mt-10 overflow-hidden">
@@ -206,7 +191,7 @@ const Page: React.FC = () => {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.15, ease: "backOut" }}
           >
-            <Sparkles className="w-4 h-4 text-purple-600" />
+            <Leaf className="w-4 h-4 text-brand-600" />
             <span className="text-gray-700 font-medium text-sm">
               Your Mental Health Companion
             </span>
@@ -221,14 +206,7 @@ const Page: React.FC = () => {
           >
             Know Your Mind.
             <br />
-            <motion.span
-              className="bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent"
-              animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              style={{ backgroundSize: "200% 200%" }}
-            >
-              Own Your Health.
-            </motion.span>
+            <span className="text-brand-600">Own Your Health.</span>
           </motion.h1>
 
           {/* Sub-headline */}
@@ -250,10 +228,10 @@ const Page: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.7 }}
           >
             <motion.button
-              className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-9 py-4 rounded-2xl font-semibold text-lg shadow-xl flex items-center gap-3"
+              className="bg-brand-600 text-white px-9 py-4 rounded-2xl font-semibold text-lg shadow-xl flex items-center gap-3"
               whileHover={{
                 scale: 1.06,
-                boxShadow: "0 24px 48px rgba(168,85,247,0.45)",
+                boxShadow: "0 24px 48px rgba(34,109,81,0.3)",
               }}
               whileTap={{ scale: 0.96 }}
               onClick={() => (window.location.href = "/mood-tracking")}
@@ -277,7 +255,7 @@ const Page: React.FC = () => {
 
         {/* Scroll indicator */}
         <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.8, duration: 1 }}
@@ -296,10 +274,10 @@ const Page: React.FC = () => {
       </section>
 
       {/* ── MARQUEE ──────────────────────────────────────────────── */}
-      <section className="relative py-8 overflow-hidden bg-black/30 backdrop-blur-md border-y border-white/10">
+      <section className="relative py-8 overflow-hidden bg-brand-800">
         {/* Left & right edge fade */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-black/40 to-transparent z-10" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-black/40 to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-brand-800 to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-brand-800 to-transparent z-10" />
 
         {/* Row 1 — scrolls LEFT — mood pills with emojis */}
         <div className="overflow-hidden mb-4">
@@ -332,7 +310,7 @@ const Page: React.FC = () => {
                 key={i}
                 className="inline-flex items-center gap-3 text-white/60 font-medium text-sm tracking-wide shrink-0"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400/70 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-400/70 shrink-0" />
                 {text}
               </span>
             ))}
@@ -341,12 +319,12 @@ const Page: React.FC = () => {
       </section>
 
       {/* ── FEATURES ─────────────────────────────────────────────── */}
-      <section className="py-28 relative">
+      <section className="py-28 relative overflow-x-clip">
         <div className="container mx-auto px-6 max-w-6xl">
           {/* Section header */}
           <div className="text-center mb-20">
             <motion.span
-              className="inline-block bg-purple-100 text-purple-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              className="inline-block bg-brand-100 text-brand-700 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               initial={{ opacity: 0, scale: 0.75 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -386,7 +364,7 @@ const Page: React.FC = () => {
                 transition={{ duration: 0.72, ease: "easeOut" }}
               >
                 <TiltCard
-                  className="group relative bg-white/25 backdrop-blur-xl rounded-3xl p-8 border border-white/40 h-full overflow-hidden cursor-pointer"
+                  className="group relative bg-white/70 backdrop-blur-xl rounded-3xl p-8 border border-white/80 shadow-sm h-full overflow-hidden cursor-pointer"
                   onClick={() => (window.location.href = f.href)}
                 >
                   {/* Top glow that appears on hover */}
@@ -398,7 +376,7 @@ const Page: React.FC = () => {
                   />
                   {/* Icon */}
                   <div
-                    className={`w-14 h-14 bg-gradient-to-br ${f.gradient} rounded-2xl flex items-center justify-center text-white shadow-lg mb-6 relative`}
+                    className={`w-14 h-14 ${f.tile} rounded-2xl flex items-center justify-center text-white shadow-lg mb-6 relative`}
                   >
                     {f.icon}
                   </div>
@@ -413,7 +391,7 @@ const Page: React.FC = () => {
                     animate={{ x: 0 }}
                     whileHover={{ x: 4 }}
                   >
-                    <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-purple-500 transition-colors duration-300" />
+                    <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-brand-500 transition-colors duration-300" />
                   </motion.div>
                 </TiltCard>
               </motion.div>
@@ -427,7 +405,7 @@ const Page: React.FC = () => {
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="text-center mb-20">
             <motion.span
-              className="inline-block bg-pink-100 text-pink-600 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              className="inline-block bg-brand-100 text-brand-600 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               initial={{ opacity: 0, scale: 0.75 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -458,7 +436,7 @@ const Page: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 relative">
             {/* Animated connector line */}
             <motion.div
-              className="hidden md:block absolute top-8 left-[17%] right-[17%] h-px bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 origin-left"
+              className="hidden md:block absolute top-8 left-[17%] right-[17%] h-px bg-brand-200 origin-left"
               initial={{ scaleX: 0 }}
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true }}
@@ -475,13 +453,13 @@ const Page: React.FC = () => {
                 transition={{ duration: 0.65, delay: i * 0.18 }}
               >
                 <motion.div
-                  className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg relative z-10"
+                  className="w-16 h-16 bg-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg relative z-10"
                   whileHover={{ scale: 1.12, rotate: [-4, 4, -4, 0] }}
                   transition={{ duration: 0.4 }}
                 >
                   <span className="text-2xl">{step.emoji}</span>
                 </motion.div>
-                <p className="text-xs font-bold text-purple-400 tracking-[0.18em] uppercase mb-2">
+                <p className="text-xs font-bold text-brand-400 tracking-[0.18em] uppercase mb-2">
                   {step.number}
                 </p>
                 <h3 className="text-xl font-bold text-gray-800 mb-3">
@@ -500,7 +478,7 @@ const Page: React.FC = () => {
       <section className="py-24 relative">
         <div className="container mx-auto px-6 max-w-4xl">
           <motion.div
-            className="relative bg-gradient-to-br from-purple-600 via-purple-700 to-pink-600 rounded-3xl p-14 text-center overflow-hidden shadow-2xl"
+            className="relative bg-brand-700 rounded-3xl p-14 text-center overflow-hidden shadow-2xl"
             initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -513,7 +491,7 @@ const Page: React.FC = () => {
               transition={{ duration: 4.5, repeat: Infinity }}
             />
             <motion.div
-              className="absolute -bottom-14 -left-14 w-52 h-52 bg-pink-300/20 rounded-full"
+              className="absolute -bottom-14 -left-14 w-52 h-52 bg-brand-300/20 rounded-full"
               animate={{ scale: [1.1, 1, 1.1], opacity: [0.45, 0.75, 0.45] }}
               transition={{ duration: 5, repeat: Infinity }}
             />
@@ -539,7 +517,7 @@ const Page: React.FC = () => {
                 Simple, honest pricing
               </motion.h2>
               <motion.p
-                className="text-purple-100 text-lg mb-8 max-w-xl mx-auto"
+                className="text-brand-100 text-lg mb-8 max-w-xl mx-auto"
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
@@ -551,7 +529,7 @@ const Page: React.FC = () => {
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <motion.button
-                  className="bg-white text-purple-600 font-bold px-9 py-4 rounded-2xl text-lg shadow-lg"
+                  className="bg-white text-brand-600 font-bold px-9 py-4 rounded-2xl text-lg shadow-lg"
                   whileHover={{
                     scale: 1.06,
                     boxShadow: "0 20px 40px rgba(255,255,255,0.3)",
@@ -572,7 +550,7 @@ const Page: React.FC = () => {
               </div>
 
               <motion.div
-                className="mt-8 flex flex-wrap items-center justify-center gap-6 text-purple-100 text-sm"
+                className="mt-8 flex flex-wrap items-center justify-center gap-6 text-brand-100 text-sm"
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
@@ -617,7 +595,7 @@ const Page: React.FC = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <motion.button
-                className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg flex items-center justify-center gap-3"
+                className="bg-red-600 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg flex items-center justify-center gap-3"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -625,7 +603,7 @@ const Page: React.FC = () => {
                 Crisis Hotline
               </motion.button>
               <motion.button
-                className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg flex items-center justify-center gap-3"
+                className="bg-brand-600 text-white px-8 py-4 rounded-2xl font-semibold text-lg shadow-lg flex items-center justify-center gap-3"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >

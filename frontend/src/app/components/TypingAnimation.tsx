@@ -1,45 +1,57 @@
-import React, { useState, useEffect, useRef } from "react";
-import ReactMarkdown from "react-markdown";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 interface TypingAnimationProps {
   text: string;
-  speed?: number;        // ms per character — lower = faster
-  onComplete?: () => void; // fires once when all characters are shown
+  done?: boolean; // false while more text is still arriving
+  speed?: number; // ms between words
+  onReveal?: () => void; // fires each time more words show
+  onComplete?: () => void; // fires once, after the last word
 }
 
+// Words fade in one after another. `text` can keep growing while it plays.
 const TypingAnimation: React.FC<TypingAnimationProps> = ({
   text,
-  speed = 22,
+  done = true,
+  speed = 45,
+  onReveal,
   onComplete,
 }) => {
-  const [displayText, setDisplayText] = useState("");
-  const [charIndex, setCharIndex] = useState(0);
-  const completedRef = useRef(false); // guard so onComplete fires exactly once
+  const words = useMemo(() => text.match(/\s*\S+/g) ?? [], [text]);
+  // The last word may only be half there until the text is done
+  const ready = done ? words.length : Math.max(0, words.length - 1);
+  const [shown, setShown] = useState(0);
+  const callbacks = useRef({ onReveal, onComplete });
+  callbacks.current = { onReveal, onComplete };
 
   useEffect(() => {
-    // Reset if text prop changes (e.g. component reused)
-    setDisplayText("");
-    setCharIndex(0);
-    completedRef.current = false;
-  }, [text]);
-
-  useEffect(() => {
-    if (charIndex < text.length) {
-      const id = setTimeout(() => {
-        setDisplayText((prev) => prev + text[charIndex]);
-        setCharIndex((prev) => prev + 1);
-      }, speed);
+    if (shown < ready) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const id = setTimeout(
+        // Long replies speed up a little, so nobody waits on the animation
+        () => setShown(still ? ready : shown + Math.ceil((ready - shown) / 30)),
+        still ? 0 : speed
+      );
       return () => clearTimeout(id);
     }
-
-    // All characters shown — call onComplete exactly once
-    if (text.length > 0 && !completedRef.current) {
-      completedRef.current = true;
-      onComplete?.();
+    if (done && ready > 0) {
+      const id = setTimeout(() => callbacks.current.onComplete?.(), 450);
+      return () => clearTimeout(id);
     }
-  }, [charIndex, text, speed, onComplete]);
+  }, [shown, ready, done, speed]);
 
-  return <ReactMarkdown>{displayText}</ReactMarkdown>;
+  useEffect(() => {
+    if (shown > 0) callbacks.current.onReveal?.();
+  }, [shown]);
+
+  return (
+    <p className="text-gray-800 whitespace-pre-line min-h-[1.5em]">
+      {words.slice(0, shown).map((word, i) => (
+        <span key={i} className="word-in">
+          {word}
+        </span>
+      ))}
+    </p>
+  );
 };
 
 export default TypingAnimation;

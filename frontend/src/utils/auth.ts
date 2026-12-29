@@ -131,10 +131,10 @@ export const logout = (): void => {
     console.log("[Auth] User logged out and all stored data cleared");
 
     // Redirect to login page
-    window.location.href = "/auth/signin";
+    window.location.href = "/login";
   } catch (error) {
     console.error("[Auth] Error during logout:", error);
     // Still redirect even if there's an error
-    window.location.href = "/auth/signin";
+    window.location.href = "/login";
   }
 };

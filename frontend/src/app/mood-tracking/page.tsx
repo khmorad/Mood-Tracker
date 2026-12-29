@@ -25,9 +25,7 @@ import {
   Menu,
   X,
   Crown,
-  Plus,
   SlidersHorizontal,
-  ChevronDown,
 } from "lucide-react";
 
 interface User {
@@ -89,9 +87,9 @@ const MoodTrackingPage: React.FC = () => {
     {
       icon: <Heart className="w-6 h-6" />,
       label: "Calm",
-      color: "bg-blue-100 hover:bg-blue-200 text-blue-700",
-      selectedColor: "bg-blue-200 border-blue-400 text-blue-800",
-      bgColor: "rgba(147, 197, 253, 0.45)",
+      color: "bg-tide-100 hover:bg-tide-200 text-tide-700",
+      selectedColor: "bg-tide-200 border-tide-400 text-tide-800",
+      bgColor: "rgba(169, 220, 228, 0.45)",
     },
     {
       icon: <Meh className="w-6 h-6" />,
@@ -103,9 +101,9 @@ const MoodTrackingPage: React.FC = () => {
     {
       icon: <Frown className="w-6 h-6" />,
       label: "Sad",
-      color: "bg-indigo-100 hover:bg-indigo-200 text-indigo-700",
-      selectedColor: "bg-indigo-200 border-indigo-400 text-indigo-800",
-      bgColor: "rgba(165, 180, 252, 0.45)",
+      color: "bg-blue-100 hover:bg-blue-200 text-blue-700",
+      selectedColor: "bg-blue-200 border-blue-400 text-blue-800",
+      bgColor: "rgba(147, 197, 253, 0.45)",
     },
     {
       icon: <CloudRain className="w-6 h-6" />,
@@ -124,16 +122,16 @@ const MoodTrackingPage: React.FC = () => {
     {
       icon: <Moon className="w-6 h-6" />,
       label: "Tired",
-      color: "bg-purple-100 hover:bg-purple-200 text-purple-700",
-      selectedColor: "bg-purple-200 border-purple-400 text-purple-800",
-      bgColor: "rgba(216, 180, 254, 0.45)",
+      color: "bg-stone-100 hover:bg-stone-200 text-stone-700",
+      selectedColor: "bg-stone-200 border-stone-400 text-stone-800",
+      bgColor: "rgba(214, 211, 209, 0.6)",
     },
     {
       icon: <Smile className="w-6 h-6" />,
       label: "Grateful",
-      color: "bg-pink-100 hover:bg-pink-200 text-pink-700",
-      selectedColor: "bg-pink-200 border-pink-400 text-pink-800",
-      bgColor: "rgba(249, 168, 212, 0.45)",
+      color: "bg-rose-100 hover:bg-rose-200 text-rose-700",
+      selectedColor: "bg-rose-200 border-rose-400 text-rose-800",
+      bgColor: "rgba(253, 190, 200, 0.45)",
     },
   ];
 
@@ -158,7 +156,7 @@ const MoodTrackingPage: React.FC = () => {
     setIsClient(true);
   }, []);
 
-  const GUEST_MESSAGE_LIMIT = 2;
+  const GUEST_MESSAGE_LIMIT = 20;
 
   const handleAnonymousUser = () => {
     const anonymousUser: User = {
@@ -204,69 +202,49 @@ const MoodTrackingPage: React.FC = () => {
     clearMessages();
   };
 
-  const getGeminiResponse = async (entry: string): Promise<string> => {
+  const setReply = (index: number, reply: string) =>
+    setAiResponses((prev) => {
+      const next = [...prev];
+      next[index] = reply;
+      return next;
+    });
+
+  // Shows the reply as it arrives. Returns null if the AI could not answer.
+  const getReply = async (entry: string, index: number): Promise<string | null> => {
     try {
-      clearMessages();
-
-      const conversationHistoryString = conversation
-        .filter((conv) => conv.user || conv.ai)
-        .map((conv) => {
-          const userMessage = conv.user ? `User: ${conv.user}` : "";
-          const aiMessage = conv.ai ? `AI: ${conv.ai}` : "";
-          return [userMessage, aiMessage].filter(Boolean).join(" ");
-        })
-        .join(" | ");
-
-      const userInfoString = user
-        ? `User: ${user.firstName} ${user.lastName} (${user.email})`
-        : "Anonymous User";
-
-      const moodString =
-        currentMood.length > 0 ? currentMood.join(", ") : "Not specified";
-
-      const prompt = `You are a supportive mental health assistant. Be encouraging and empathetic. Always end with a thoughtful question to help the user explore their feelings deeper. Keep responses natural and conversational without describing physical gestures or actions.
-      
-      ${userInfoString}
-      Current mood(s): ${moodString}
-      User message: ${entry}
-      Previous conversation: ${conversationHistoryString}
-      
-      Provide a supportive response:`;
-
-      console.log("[AI Request] Sending prompt to AI:", prompt);
-      console.log("[AI Request] Request URL:", "/api/generate");
-      console.log("[AI Request] Request payload:", {
-        message: prompt,
-        conversation: conversation,
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: entry,
+          conversation,
+          moods: currentMood,
+          name: user?.user_id === "anonymous" ? "" : user?.firstName,
+          dbt: dbtToolEnabled,
+        }),
       });
-
-      const response = await axios.post("/api/generate", {
-        message: prompt,
-        conversation: conversation,
-      });
-
-      console.log("[AI Response] Full response object:", response);
-      console.log("[AI Response] Response status:", response.status);
-      console.log("[AI Response] Response data:", response.data);
-
-      const aiResponse =
-        response.data.message ||
-        response.data.response ||
-        "I'm here to support you. How else can I help? c";
-
-      console.log("[AI Response] Final processed response:", aiResponse);
-      return aiResponse;
-    } catch (error) {
-      console.error("[AI Error] Full error object:", error);
-      if (axios.isAxiosError(error)) {
-        console.error("[AI Error] Response data:", error.response?.data);
-        console.error("[AI Error] Response status:", error.response?.status);
-        console.error("[AI Error] Error message:", error.message);
+      if (!response.ok || !response.body) {
+        throw new Error(`Unexpected status: ${response.status}`);
       }
-      // Remove setErrorMessage call since it's not used
-      return "I'm sorry, I'm having trouble processing that right now. Could you try again? 💙";
-    } finally {
-      setIsLoading(false);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let reply = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        reply += decoder.decode(value, { stream: true });
+        setReply(index, reply.replace(/\*\*/g, "").trimStart());
+      }
+
+      reply = reply.replace(/\*\*/g, "").trim();
+      if (!reply) throw new Error("Empty reply");
+      setReply(index, reply);
+      return reply;
+    } catch (error) {
+      console.error("[AI Error]", error);
+      setReply(index, "Sorry, I couldn't reply just now. Please try sending that again.");
+      return null;
     }
   };
 
@@ -384,7 +362,7 @@ Example: ["Happy", "Grateful"]`;
   };
 
   const handleSubmit = async () => {
-    if (!journal.trim()) return;
+    if (!journal.trim() || isLoading) return;
 
     const isGuest = user?.user_id === "anonymous";
 
@@ -405,20 +383,22 @@ Example: ["Happy", "Grateful"]`;
     // 1. Show user message instantly
     setJournalEntries((prev) => [...prev, userText]);
 
-    // 2. Prepare typing index for AI response
-    const aiIndex = conversation.length;
+    // 2. The first reply is the welcome message, so this one comes after it
+    const aiIndex = journalEntries.length + 1;
     setTypingMessageIndex(aiIndex);
 
     // 3. Clear input immediately
     setJournal("");
 
-    // 4. Get AI response
-    const aiResponse = await getGeminiResponse(userText);
+    // 4. Show the reply while it arrives. TypingAnimation clears
+    //    typingMessageIndex once its last word is on screen.
+    setIsLoading(true);
+    const aiResponse = await getReply(userText, aiIndex);
+    setIsLoading(false);
+    if (aiResponse === null) return;
 
-    // 5. Show AI message — keep typingMessageIndex set so TypingAnimation plays.
-    //    onComplete on the animation will clear it once typing finishes.
+    // 5. Remember it for the next reply
     setConversation((prev) => [...prev, { user: userText, ai: aiResponse }]);
-    setAiResponses((prev) => [...prev, aiResponse]);
 
     // 6. Auto-detect emotions in background (both guests and logged-in users)
     detectEmotions(userText, aiResponse);
@@ -566,7 +546,7 @@ Example: ["Happy", "Grateful"]`;
 
     if (selectedColors.length === 0) return "#f9fafb"; // gray-50 default
     if (selectedColors.length === 1)
-      return `linear-gradient(160deg, ${selectedColors[0]}, #f9fafb 70%)`;
+      return `linear-gradient(160deg, ${selectedColors[0]}, #f9fafb 70%), #fff`;
 
     // Spread multiple colors evenly across the gradient
     const stops = selectedColors
@@ -575,7 +555,7 @@ Example: ["Happy", "Grateful"]`;
         return `${c} ${pct}%`;
       })
       .join(", ");
-    return `linear-gradient(160deg, ${stops})`;
+    return `linear-gradient(160deg, ${stops}), #fff`;
   }, [currentMood]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isClient) {
@@ -637,8 +617,8 @@ Example: ["Happy", "Grateful"]`;
                     Current Mood
                   </h3>
                   {moodAutoDetected && (
-                    <span className="flex items-center gap-1 text-xs font-medium text-purple-600 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full animate-pulse">
-                      ✨ AI detected
+                    <span className="flex items-center gap-1 text-xs font-medium text-brand-600 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-full animate-pulse">
+                      AI detected
                     </span>
                   )}
                 </div>
@@ -646,7 +626,7 @@ Example: ["Happy", "Grateful"]`;
                   {currentMood.map((mood, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
+                      className="px-3 py-1 bg-brand-100 text-brand-800 rounded-full text-sm font-medium"
                     >
                       {mood}
                     </span>
@@ -672,7 +652,7 @@ Example: ["Happy", "Grateful"]`;
               {user?.subscriptionTier === "Free" && (
                 <Link
                   href="/pricing"
-                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 px-4 rounded-xl font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
+                  className="w-full bg-brand-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-brand-700 transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
                 >
                   <Crown className="w-5 h-5" />
                   <span>Upgrade to Plus</span>
@@ -682,7 +662,7 @@ Example: ["Happy", "Grateful"]`;
               {/* Current Plan Display for Premium Users */}
               {user?.subscriptionTier && user.subscriptionTier !== "Free" && (
                 <>
-                  <div className="w-full bg-gradient-to-r from-green-100 to-blue-100 border-2 border-green-300 py-3 px-4 rounded-xl flex items-center justify-center space-x-2">
+                  <div className="w-full bg-brand-50 border-2 border-brand-200 py-3 px-4 rounded-xl flex items-center justify-center space-x-2">
                     <Crown className="w-5 h-5 text-green-600" />
                     <div className="text-center">
                       <div className="text-sm font-semibold text-green-800">
@@ -708,7 +688,7 @@ Example: ["Happy", "Grateful"]`;
                   {/* Change Plan Button for Premium Users */}
                   <Link
                     href="/pricing"
-                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 px-4 rounded-xl font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center justify-center space-x-2"
+                    className="w-full bg-brand-600 text-white py-2 px-4 rounded-xl font-medium hover:bg-brand-700 transition-all duration-200 flex items-center justify-center space-x-2"
                   >
                     <Crown className="w-4 h-4" />
                     <span>Change Plan</span>
@@ -719,7 +699,7 @@ Example: ["Happy", "Grateful"]`;
               {/* Dashboard Link */}
               <Link
                 href="/dashboard"
-                className="w-full bg-blue-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
+                className="w-full bg-brand-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-brand-700 transition-colors flex items-center justify-center space-x-2"
               >
                 <BarChart3 className="w-5 h-5" />
                 <span>View Dashboard</span>
@@ -793,11 +773,11 @@ Example: ["Happy", "Grateful"]`;
                   {/* User Message */}
                   <div className="flex items-start space-x-3 justify-end">
                     <div className="flex-1 max-w-3xl">
-                      <div className="bg-blue-600 text-white rounded-2xl rounded-tr-sm p-4 ml-12">
+                      <div className="bg-brand-600 text-white rounded-2xl rounded-tr-sm p-4 ml-12">
                         <p>{entry}</p>
                       </div>
                     </div>
-                    <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 bg-brand-600 rounded-full flex items-center justify-center flex-shrink-0">
                       <User className="w-5 h-5 text-white" />
                     </div>
                   </div>
@@ -810,15 +790,17 @@ Example: ["Happy", "Grateful"]`;
                     <div className="flex-1 max-w-3xl">
                       <div className="bg-gray-100 rounded-2xl rounded-tl-sm p-4">
                         {aiResponses[index + 1] ? (
-                          <div className="flex items-start justify-between">
+                          <div key="reply" className="flex items-start justify-between">
                             <div className="flex-1">
                               {typingMessageIndex === index + 1 ? (
                                 <TypingAnimation
                                   text={aiResponses[index + 1]}
+                                  done={!isLoading}
+                                  onReveal={scrollToBottom}
                                   onComplete={() => setTypingMessageIndex(null)}
                                 />
                               ) : (
-                                <p className="text-gray-800">
+                                <p className="text-gray-800 whitespace-pre-line">
                                   {aiResponses[index + 1]}
                                 </p>
                               )}
@@ -854,7 +836,7 @@ Example: ["Happy", "Grateful"]`;
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center space-x-1">
+                          <div key="dots" className="flex items-center space-x-1">
                             <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
                             <div
                               className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
@@ -878,7 +860,7 @@ Example: ["Happy", "Grateful"]`;
                     <Bot className="w-5 h-5 text-white" />
                   </div>
                   <div className="flex-1 max-w-3xl">
-                    <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-2xl rounded-tl-sm p-5">
+                    <div className="bg-brand-50 border border-brand-200 rounded-2xl rounded-tl-sm p-5">
                       <p className="text-gray-800 mb-1 font-semibold">
                         You&apos;ve used your {GUEST_MESSAGE_LIMIT} free messages 💙
                       </p>
@@ -889,13 +871,13 @@ Example: ["Happy", "Grateful"]`;
                       <div className="flex flex-wrap gap-3">
                         <a
                           href="/login"
-                          className="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm"
+                          className="px-5 py-2 bg-brand-600 text-white rounded-lg font-medium hover:bg-brand-700 transition-colors text-sm"
                         >
                           Log In
                         </a>
                         <a
-                          href="/register"
-                          className="px-5 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-medium hover:opacity-90 transition-opacity text-sm"
+                          href="/login#signup"
+                          className="px-5 py-2 bg-brand-600 text-white rounded-lg font-medium hover:opacity-90 transition-opacity text-sm"
                         >
                           Sign Up Free
                         </a>
@@ -914,19 +896,19 @@ Example: ["Happy", "Grateful"]`;
             <div className="max-w-4xl mx-auto">
               {showLoginPrompt ? (
                 /* Locked state for guests who've hit the limit */
-                <div className="flex items-center justify-center gap-4 py-3 px-4 bg-purple-50 border border-purple-200 rounded-xl">
+                <div className="flex items-center justify-center gap-4 py-3 px-4 bg-brand-50 border border-brand-200 rounded-xl">
                   <p className="text-sm text-gray-600">
                     Log in to continue your session
                   </p>
                   <a
                     href="/login"
-                    className="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shrink-0"
+                    className="px-4 py-1.5 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700 transition-colors shrink-0"
                   >
                     Log In
                   </a>
                   <a
-                    href="/register"
-                    className="px-4 py-1.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity shrink-0"
+                    href="/login#signup"
+                    className="px-4 py-1.5 bg-brand-600 text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity shrink-0"
                   >
                     Sign Up Free
                   </a>
@@ -944,14 +926,6 @@ Example: ["Happy", "Grateful"]`;
                   <div className="border-t border-gray-100 px-4 py-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 relative">
-                        <button
-                          type="button"
-                          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
-                          aria-label="Add attachment placeholder"
-                        >
-                          <Plus className="w-5 h-5" />
-                        </button>
-
                         <button
                           type="button"
                           onClick={() => setToolsMenuOpen((prev) => !prev)}
@@ -974,7 +948,7 @@ Example: ["Happy", "Grateful"]`;
                               }}
                               className={`flex w-full items-start justify-between rounded-xl px-3 py-3 text-left transition-colors ${
                                 dbtToolEnabled
-                                  ? "bg-blue-50 text-blue-700"
+                                  ? "bg-brand-50 text-brand-700"
                                   : "hover:bg-gray-50 text-gray-800"
                               }`}
                             >
@@ -983,18 +957,15 @@ Example: ["Happy", "Grateful"]`;
                                   <span className="text-sm font-semibold">
                                     DBT
                                   </span>
-                                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-500">
-                                    Placeholder
-                                  </span>
                                 </div>
                                 <p className="mt-1 text-xs text-gray-500">
-                                  Suggest future DBT skills while journaling.
+                                  Suggests a simple DBT skill when it fits.
                                 </p>
                               </div>
                               <div
                                 className={`mt-1 h-5 w-5 rounded-full border ${
                                   dbtToolEnabled
-                                    ? "border-blue-600 bg-blue-600"
+                                    ? "border-brand-600 bg-brand-600"
                                     : "border-gray-300 bg-white"
                                 }`}
                               />
@@ -1003,12 +974,12 @@ Example: ["Happy", "Grateful"]`;
                         )}
 
                         {dbtToolEnabled && (
-                          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700">
+                          <div className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700">
                             <span>DBT</span>
                             <button
                               type="button"
                               onClick={() => setDbtToolEnabled(false)}
-                              className="rounded-full text-blue-500 transition-colors hover:text-blue-700"
+                              className="rounded-full text-brand-500 transition-colors hover:text-brand-700"
                               aria-label="Remove DBT tool"
                             >
                               <X className="w-4 h-4" />
@@ -1017,19 +988,12 @@ Example: ["Happy", "Grateful"]`;
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-800"
-                      >
-                        <span>Thinking</span>
-                        <ChevronDown className="w-4 h-4" />
-                      </button>
                     </div>
                   </div>
                   <button
                     onClick={handleSubmit}
-                    disabled={!journal.trim()}
-                    className="absolute right-3 top-4 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    disabled={!journal.trim() || isLoading}
+                    className="absolute right-3 top-4 p-2 bg-brand-600 text-white rounded-full hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     aria-label="Send message"
                   >
                     {isLoading ? (

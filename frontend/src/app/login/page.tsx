@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "../styles/Auth.module.css";
 import Link from "next/link";
 
@@ -26,6 +26,11 @@ const Login: React.FC = () => {
   });
 
   const [loginError, setLoginError] = useState<string | null>(null);
+
+  // "Sign Up" links open the sign up side
+  useEffect(() => {
+    if (window.location.hash === "#signup") setRightPanelActive(true);
+  }, []);
 
   const handleSignupChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -110,7 +115,6 @@ const Login: React.FC = () => {
 
       // Auto-login after successful registration
       try {
-        console.log("Auto-login after registration for:", payload.email);
         const loginResponse = await fetch("/api/users/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -126,7 +130,6 @@ const Login: React.FC = () => {
         if (loginResponse.ok) {
           // Store user info and redirect
           localStorage.setItem("userInfo", JSON.stringify(loginData.user));
-          console.log("Auto-login successful, redirecting...");
 
           // Redirect to mood tracking
           setTimeout(() => {
@@ -167,13 +170,7 @@ const Login: React.FC = () => {
     e.preventDefault();
     setLoginError(null);
 
-    console.log("Login attempt with:", {
-      email: loginData.email,
-      password: "***",
-    });
-
     try {
-      console.log("Making request to /api/users/login");
       const response = await fetch("/api/users/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -184,9 +181,7 @@ const Login: React.FC = () => {
         credentials: "include",
       });
 
-      console.log("Response status:", response.status);
       const data = await response.json();
-      console.log("Response data:", data);
 
       if (!response.ok) {
         setLoginError(data.error || "Login failed");
@@ -195,7 +190,6 @@ const Login: React.FC = () => {
 
       localStorage.setItem("userInfo", JSON.stringify(data.user));
       window.location.href = "/mood-tracking";
-      console.log("Login successful:", data);
     } catch (err: unknown) {
       console.error("Login error:", err);
       setLoginError(
@@ -230,7 +224,6 @@ const Login: React.FC = () => {
               className={styles.inputField}
               required
             />
-            <br />
             <input
               type="email"
               name="email"
@@ -240,7 +233,6 @@ const Login: React.FC = () => {
               className={styles.inputField}
               required
             />
-            <br />
             <input
               type="password"
               name="password"
@@ -250,7 +242,6 @@ const Login: React.FC = () => {
               className={styles.inputField}
               required
             />
-            <br />
             <input
               type="date"
               name="birthdate"
@@ -260,7 +251,6 @@ const Login: React.FC = () => {
               className={styles.inputField}
               required
             />
-            <br />
             <button type="submit" className={styles.button}>
               Sign Up
             </button>
@@ -281,7 +271,6 @@ const Login: React.FC = () => {
               className={styles.inputField}
               required
             />
-            <br />
             <input
               type="password"
               name="password"
@@ -291,7 +280,6 @@ const Login: React.FC = () => {
               className={styles.inputField}
               required
             />
-            <br />
             <button type="submit" className={styles.button}>
               Sign In
             </button>
@@ -300,6 +288,9 @@ const Login: React.FC = () => {
         {/* Overlay */}
         <div className={styles.overlayContainer}>
           <div className={styles.overlay}>
+            <div className={`${styles.wave} ${styles.waveBack}`} />
+            <div className={`${styles.wave} ${styles.waveMiddle}`} />
+            <div className={`${styles.wave} ${styles.waveFront}`} />
             <div className={`${styles.overlayPanel} ${styles.overlayLeft}`}>
               <h1>Welcome Back!</h1>
               <p>

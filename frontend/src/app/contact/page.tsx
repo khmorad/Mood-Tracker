@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import SimpleBackground from "../components/SimpleBackground";
+import SiteBackground from "../components/SiteBackground";
 
 const ContactPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -71,9 +71,9 @@ const ContactPage: React.FC = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen relative overflow-hidden mt-10 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+      <div className="min-h-screen relative overflow-hidden mt-10">
         {/* Background */}
-        <SimpleBackground />
+        <SiteBackground />
 
         {/* Main Content */}
         <div className="relative z-10 container mx-auto px-6 py-20">
@@ -130,7 +130,7 @@ const ContactPage: React.FC = () => {
                     value={formData.fullName}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     placeholder="John Doe"
                   />
                 </div>
@@ -148,7 +148,7 @@ const ContactPage: React.FC = () => {
                     value={formData.email}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -164,7 +164,7 @@ const ContactPage: React.FC = () => {
                     name="subject"
                     value={formData.subject}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                   >
                     <option>General Inquiry</option>
                     <option>Technical Support</option>
@@ -186,14 +186,14 @@ const ContactPage: React.FC = () => {
                     value={formData.message}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+                    className="w-full px-4 py-3 bg-white/50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                     placeholder="How can we help you?"
                   ></textarea>
                 </div>
                 <div>
                   <motion.button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-3"
+                    className="w-full bg-brand-600 text-white py-4 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-3"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     disabled={isSubmitting}
@@ -235,25 +235,25 @@ const ContactPage: React.FC = () => {
                 <div className="space-y-4">
                   <a
                     href="mailto:support@moodtracker.com"
-                    className="flex items-center gap-4 text-gray-700 hover:text-purple-600 transition-colors"
+                    className="flex items-center gap-4 text-gray-700 hover:text-brand-600 transition-colors"
                   >
-                    <Mail className="w-6 h-6 text-purple-500" />
+                    <Mail className="w-6 h-6 text-brand-500" />
                     <span className="font-medium">support@moodtracker.com</span>
                   </a>
                   <div className="flex items-center gap-4">
-                    <MessageSquare className="w-6 h-6 text-purple-500" />
+                    <MessageSquare className="w-6 h-6 text-brand-500" />
                     <div className="font-medium">
                       <p>Follow us on social media:</p>
                       <div className="flex gap-4 mt-2">
                         <a
                           href="#"
-                          className="text-gray-500 hover:text-pink-500"
+                          className="text-gray-500 hover:text-brand-500"
                         >
                           <Twitter />
                         </a>
                         <a
                           href="#"
-                          className="text-gray-500 hover:text-pink-500"
+                          className="text-gray-500 hover:text-brand-500"
                         >
                           <Instagram />
                         </a>
@@ -271,7 +271,7 @@ const ContactPage: React.FC = () => {
                 </p>
                 <motion.a
                   href="/pricing#faq" // Assuming FAQ is on pricing page
-                  className="bg-white text-purple-600 border-2 border-purple-600 px-6 py-3 rounded-xl font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300 flex items-center justify-center gap-2"
+                  className="bg-white text-brand-600 border-2 border-brand-600 px-6 py-3 rounded-xl font-semibold hover:bg-brand-600 hover:text-white transition-all duration-300 flex items-center justify-center gap-2"
                   whileHover={{ scale: 1.05 }}
                 >
                   <HelpCircle className="w-5 h-5" />
