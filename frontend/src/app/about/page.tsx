@@ -29,22 +29,17 @@ const AboutUsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
           <TeamMember
             name="Khashayar Moradpour"
-            role="CEO & Founder"
+            role="Founder & Backend Developer"
             imageSrc="/employees/ym.webp"
-            bio="Visionary leader with a passion for mental health technology. Dedicated to creating AI-powered solutions that make a real difference in people's lives."
-            skills={[
-              "Leadership",
-              "AI/ML",
-              "Product Strategy",
-              "Mental Health Tech",
-            ]}
+            bio="Started the project and builds its backend and AI, from the accounts and saved journals to the chat that picks up how you feel."
+            skills={["Python", "FastAPI", "APIs", "AI"]}
           />
           <TeamMember
             name="Shizuka Takao"
             role="Software Engineer"
             imageSrc="/employees/st.webp"
-            bio="Full-stack developer with expertise in modern web technologies. Focuses on creating intuitive and accessible user experiences."
-            skills={["React", "TypeScript", "Node.js", "UI/UX"]}
+            bio="Full-stack developer who also designed the app's database. Focuses on making it easy and accessible for everyone to use."
+            skills={["Database Design", "React", "TypeScript", "Node.js", "UI/UX"]}
           />
         </div>
       </div>
