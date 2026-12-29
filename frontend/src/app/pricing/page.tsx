@@ -329,7 +329,7 @@ const PricingPage: React.FC = () => {
             exit={{ opacity: 0, y: -50 }}
           >
             <div
-              className={`p-4 rounded-xl shadow-lg backdrop-blur-lg border ${
+              className={`p-4 rounded-xl shadow-lg border ${
                 successMessage
                   ? "bg-green-100/90 border-green-300 text-green-800"
                   : "bg-red-100/90 border-red-300 text-red-800"
@@ -345,7 +345,7 @@ const PricingPage: React.FC = () => {
         {/* Loading Overlay */}
         {isLoading && (
           <motion.div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center"
+            className="fixed inset-0 bg-black/50 z-40 flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
@@ -370,7 +370,7 @@ const PricingPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <div className="inline-flex items-center gap-3 bg-green-100/90 backdrop-blur-md rounded-full px-6 py-3 border border-green-300">
+              <div className="inline-flex items-center gap-3 bg-green-100 rounded-full px-6 py-3 border border-green-300">
                 <Check className="w-5 h-5 text-green-600" />
                 <span className="text-green-800 font-medium">
                   You&apos;re currently on the {user.subscriptionTier} plan
@@ -395,7 +395,7 @@ const PricingPage: React.FC = () => {
             transition={{ duration: 0.8 }}
           >
             <motion.div
-              className="inline-flex items-center gap-3 bg-white/20 backdrop-blur-md rounded-full px-6 py-3 mb-8 border border-white/30"
+              className="inline-flex items-center gap-3 bg-white/80 rounded-full px-6 py-3 mb-8 border border-white/30"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
@@ -475,7 +475,7 @@ const PricingPage: React.FC = () => {
               Feature Comparison
             </h2>
 
-            <div className="bg-white/70 backdrop-blur-lg rounded-3xl p-3 sm:p-8 shadow-xl border border-white/80">
+            <div className="bg-white/85 rounded-3xl p-3 sm:p-8 shadow-xl border border-white/80">
               <div className="overflow-x-auto">
                 <table className="w-full text-xs sm:text-base">
                   <thead>
@@ -558,7 +558,7 @@ const PricingPage: React.FC = () => {
 
           {/* CTA Section */}
           <motion.div
-            className="text-center bg-white/25 backdrop-blur-lg rounded-3xl p-10 shadow-xl border border-white/40"
+            className="text-center bg-white/80 rounded-3xl p-10 shadow-xl border border-white/40"
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}

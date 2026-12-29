@@ -107,7 +107,7 @@ const ContactPage: React.FC = () => {
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Contact Form */}
             <motion.div
-              className="bg-white/40 backdrop-blur-lg rounded-3xl p-8 shadow-xl border border-white/50"
+              className="bg-white/80 rounded-3xl p-8 shadow-xl border border-white/50"
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
@@ -228,7 +228,7 @@ const ContactPage: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <div className="bg-white/40 backdrop-blur-lg rounded-3xl p-8 shadow-xl border border-white/50">
+              <div className="bg-white/80 rounded-3xl p-8 shadow-xl border border-white/50">
                 <h3 className="text-2xl font-bold text-gray-800 mb-4">
                   Other Ways to Reach Us
                 </h3>
@@ -262,7 +262,7 @@ const ContactPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="bg-white/40 backdrop-blur-lg rounded-3xl p-8 shadow-xl border border-white/50">
+              <div className="bg-white/80 rounded-3xl p-8 shadow-xl border border-white/50">
                 <h3 className="text-2xl font-bold text-gray-800 mb-4">
                   Looking for Answers?
                 </h3>

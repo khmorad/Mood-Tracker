@@ -7,6 +7,7 @@ import {
   Heart,
   Leaf,
   ArrowRight,
+  ChevronDown,
   Shield,
   TrendingUp,
   CheckCircle2,
@@ -23,6 +24,7 @@ import {
   useTransform,
   useSpring,
   useMotionValue,
+  useReducedMotion,
 } from "framer-motion";
 
 // ─── TiltCard ─────────────────────────────────────────────────────────────────
@@ -69,6 +71,7 @@ const TiltCard: React.FC<TiltCardProps> = ({ children, className, onClick }) => 
 const Page: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
 
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 0.18], [0, -110]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
@@ -178,15 +181,15 @@ const Page: React.FC = () => {
       <SiteBackground />
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-6 text-center mt-10 overflow-hidden">
+      <section className="relative min-h-svh flex flex-col items-center px-6 pt-20 text-center overflow-hidden">
         {/* Parallax wrapper — fades & slides the whole hero on scroll */}
         <motion.div
           style={{ y: heroY, opacity: heroOpacity }}
-          className="flex flex-col items-center"
+          className="flex flex-col items-center my-auto py-8"
         >
           {/* Badge */}
           <motion.div
-            className="inline-flex items-center gap-2 bg-white/25 backdrop-blur-md rounded-full px-5 py-2.5 mb-8 border border-white/35 shadow-sm"
+            className="inline-flex items-center gap-2 bg-white/80 rounded-full px-5 py-2.5 mb-8 border border-white/35 shadow-sm"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.15, ease: "backOut" }}
@@ -240,7 +243,7 @@ const Page: React.FC = () => {
               <ArrowRight className="w-5 h-5" />
             </motion.button>
             <motion.button
-              className="bg-white/30 backdrop-blur-md border border-white/50 text-gray-800 px-9 py-4 rounded-2xl font-semibold text-lg shadow-sm"
+              className="bg-white/80 border border-white/50 text-gray-800 px-9 py-4 rounded-2xl font-semibold text-lg shadow-sm"
               whileHover={{
                 scale: 1.06,
                 backgroundColor: "rgba(255,255,255,0.48)",
@@ -253,24 +256,28 @@ const Page: React.FC = () => {
           </motion.div>
         </motion.div>
 
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2"
+        {/* Takes you down to the features */}
+        <motion.button
+          type="button"
+          className="mb-8 inline-flex shrink-0 items-center gap-2 rounded-full bg-white/90 px-5 py-2.5 text-sm font-semibold text-brand-700 shadow-md hover:bg-white"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.8, duration: 1 }}
+          transition={{ delay: 1, duration: 0.6 }}
+          onClick={() =>
+            document.getElementById("features")?.scrollIntoView({
+              behavior: reduceMotion ? "auto" : "smooth",
+            })
+          }
         >
-          <span className="text-gray-500/80 text-xs tracking-[0.2em] uppercase">
-            Scroll
-          </span>
-          <div className="w-5 h-8 border-2 border-gray-400/50 rounded-full flex items-start justify-center p-1">
-            <motion.div
-              className="w-1.5 h-2 bg-gray-500/70 rounded-full"
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </div>
-        </motion.div>
+          Scroll
+          <motion.span
+            className="inline-flex"
+            animate={reduceMotion ? undefined : { y: [0, 4, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <ChevronDown className="w-4 h-4" />
+          </motion.span>
+        </motion.button>
       </section>
 
       {/* ── MARQUEE ──────────────────────────────────────────────── */}
@@ -319,7 +326,7 @@ const Page: React.FC = () => {
       </section>
 
       {/* ── FEATURES ─────────────────────────────────────────────── */}
-      <section className="py-28 relative overflow-x-clip">
+      <section id="features" className="py-28 relative overflow-x-clip">
         <div className="container mx-auto px-6 max-w-6xl">
           {/* Section header */}
           <div className="text-center mb-20">
@@ -364,7 +371,7 @@ const Page: React.FC = () => {
                 transition={{ duration: 0.72, ease: "easeOut" }}
               >
                 <TiltCard
-                  className="group relative bg-white/70 backdrop-blur-xl rounded-3xl p-8 border border-white/80 shadow-sm h-full overflow-hidden cursor-pointer"
+                  className="group relative bg-white/85 rounded-3xl p-8 border border-white/80 shadow-sm h-full overflow-hidden cursor-pointer"
                   onClick={() => (window.location.href = f.href)}
                 >
                   {/* Top glow that appears on hover */}
@@ -540,7 +547,7 @@ const Page: React.FC = () => {
                   See All Plans
                 </motion.button>
                 <motion.button
-                  className="bg-white/20 backdrop-blur-md border border-white/40 text-white font-semibold px-9 py-4 rounded-2xl text-lg"
+                  className="bg-white/20 border border-white/40 text-white font-semibold px-9 py-4 rounded-2xl text-lg"
                   whileHover={{ scale: 1.06 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => (window.location.href = "/mood-tracking")}
@@ -576,7 +583,7 @@ const Page: React.FC = () => {
       <section className="pb-24" id="crisis">
         <div className="container mx-auto px-6 max-w-3xl">
           <motion.div
-            className="bg-white/25 backdrop-blur-lg rounded-3xl p-10 shadow-xl border border-white/40 text-center"
+            className="bg-white/80 rounded-3xl p-10 shadow-xl border border-white/40 text-center"
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

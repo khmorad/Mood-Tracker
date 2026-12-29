@@ -30,7 +30,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
 }) => {
   return (
     <motion.div
-      className={`relative bg-white/20 backdrop-blur-lg rounded-3xl p-8 shadow-xl border transition-all duration-300 ${
+      className={`relative bg-white/80 rounded-3xl p-8 shadow-xl border transition-all duration-300 ${
         isPopular
           ? "border-brand-400 scale-105 shadow-2xl"
           : "border-white/30 hover:border-white/50"

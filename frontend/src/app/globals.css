@@ -32,9 +32,13 @@ body {
   background: #52a580;
 }
 
-/* Smooth animations */
-* {
-  transition: all 0.3s ease;
+/* Soft color changes on hover. Only colors, and only on things you can click:
+   a transition on everything fights the fade-in animations and makes text
+   flicker. */
+a,
+button {
+  transition: color 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 /* Custom animations */
