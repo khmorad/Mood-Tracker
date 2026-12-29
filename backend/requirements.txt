@@ -1,4 +1,3 @@
-# Keep in step with ../pyproject.toml, which Vercel uses
 fastapi==0.170.3
 supabase==2.34.3
 google-genai==3.12.0
