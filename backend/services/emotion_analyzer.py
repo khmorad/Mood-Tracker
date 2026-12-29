@@ -26,7 +26,7 @@ class EmotionAnalyzer:
             # Configure Gemini
             genai.configure(api_key=self.gemini_api_key)
             # Use the correct model name
-            self.model = genai.GenerativeModel('gemini-2.5-flash')  # Changed from 'gemini-pro'
+            self.model = genai.GenerativeModel('gemini-3.5-flash-lite')  # Changed from 'gemini-pro'
             logger.info("[EmotionAnalyzer] Gemini API configured successfully")
         except Exception as e:
             logger.error(f"[EmotionAnalyzer] Failed to configure Gemini API: {e}")

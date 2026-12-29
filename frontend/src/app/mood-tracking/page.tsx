@@ -318,6 +318,9 @@ const MoodTrackingPage: React.FC = () => {
     setAiResponses((prev) => [...prev, aiResponse]);
     setTypingMessageIndex(null);
 
+    // Guests have no account to save to
+    if (user?.user_id === "anonymous") return;
+
     // 6. Save to DB IN BACKGROUND
     setSavingStates((prev) => ({ ...prev, [aiIndex]: "saving" }));
 

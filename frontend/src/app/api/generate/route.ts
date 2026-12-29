@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     // ⭐️ FIX 1: Use genAI.models.generateContent (as per TypeScript error)
     // ⭐️ FIX 2: Correct the 'contents' structure (was the previous API error)
     const response = await genAI.models.generateContent({
-      model: "gemini-2.5-flash", // Or the recommended "gemini-2.5-flash"
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: "user", parts: [{ text: prompt }] }], // CORRECTED STRUCTURE
     });
 
